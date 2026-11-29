@@ -25,15 +25,19 @@ export function rowProgress(centreY, viewTop, viewHeight) {
 // they are used for the clearance checks. The helmet is a little larger than
 // life against the chest piece, as it is on a real armour stand.
 export const PIECES = {
-  helmet: { height: 0.4, width: 0.404, depth: 0.368 },
-  cuirass: { height: 0.635, width: 0.698, depth: 0.381 },
+  helmet: { height: 0.44, width: 0.445, depth: 0.405 },
+  cuirass: { height: 0.62, width: 0.682, depth: 0.372 },
 };
-// Seated, the helmet's cords hang this far below the top of the collar, in
-// front of it: measured on the models, the nearest surfaces are then still
-// about 0.04 apart. Until the last moment the helmet is held NECK_LIFT higher,
-// with clear air between the two.
-export const NECK_SEAT = 0.035;
-export const NECK_LIFT = 0.06;
+// Seated, the helmet's knot hangs this far below the top of the collar, inside
+// its opening, and the helmet stands NECK_FORWARD in front of the chest
+// piece's centre: the mask's neck band is then just above the collar's rim,
+// as on an armour stand. Measured on the models, the nearest surfaces are
+// still about 0.018 apart there (the helmet's flap meets the shoulder knot at
+// about 0.075). Until the last moment the helmet is held NECK_LIFT higher,
+// with clear air between the two. The two heights less the seat add up to 1.
+export const NECK_SEAT = 0.06;
+export const NECK_FORWARD = 0.085;
+export const NECK_LIFT = 0.11;
 // The camera's distance from the display. Close enough that a piece coming
 // forward visibly grows.
 export const CAMERA_DISTANCE = 2.3;
@@ -42,7 +46,7 @@ export const CAMERA_DISTANCE = 2.3;
 // a little toward the text.
 const REST = {
   cuirass: { x: 0, y: -0.5 + PIECES.cuirass.height / 2, z: 0 },
-  helmet: { x: 0, y: 0.5 - PIECES.helmet.height / 2, z: 0.037 },
+  helmet: { x: 0, y: 0.5 - PIECES.helmet.height / 2, z: 0 },
 };
 // Where each piece waits before the row arrives, as an offset from its place
 // in the finished display: apart, well back, and turned away. Neither offset
@@ -59,7 +63,7 @@ export const ASSEMBLE_TO = 0.16;
 export const HOLD_TO = -0.3;
 // The finished display faces a little toward the text, and keeps turning very
 // slowly with the scroll so it reads as an object, not a picture.
-export const REST_YAW = 0.2;
+export const REST_YAW = 0.3;
 export const DRIFT = 0.22;
 // In the finished pose the whole display stands this far off the page.
 export const FORWARD = 0.2;
@@ -77,19 +81,20 @@ export function armourPose(progress, side = 1) {
   const turn = side || 1;
   // After it is complete it only turns a few degrees as the page moves on.
   const drift = DRIFT * Math.max(-0.6, Math.min(ASSEMBLE_TO, progress));
-  const yaw = -turn * REST_YAW * (side ? 1 : 0.6) + drift;
-  const place = (name, amount) => {
+  const yaw = -turn * REST_YAW * (side ? 1 : 0.4) + drift;
+  const place = (name, amount, forward = 0) => {
     const rest = REST[name];
     const away = APART[name];
     const gone = 1 - amount;
     return {
-      x: rest.x + away.x * turn * gone,
+      // `forward` is toward the display's own front, which is turned by yaw.
+      x: rest.x + Math.sin(yaw) * forward + away.x * turn * gone,
       y: rest.y + away.y * gone,
-      z: rest.z + FORWARD * amount + away.z * gone,
+      z: rest.z + Math.cos(yaw) * forward + FORWARD * amount + away.z * gone,
       yaw: yaw * amount + (away.yaw * turn + yaw) * gone,
     };
   };
-  const helmet = place('helmet', head);
+  const helmet = place('helmet', head, NECK_FORWARD);
   helmet.y += NECK_LIFT * (1 - seat);
   return {
     // 0 apart, 1 complete.
@@ -98,8 +103,6 @@ export function armourPose(progress, side = 1) {
     seat,
     cuirass: place('cuirass', body),
     helmet,
-    // The forge light comes up as the pieces meet.
-    forge: ease(clamp01((travel - 0.35) / 0.65)),
   };
 }
 

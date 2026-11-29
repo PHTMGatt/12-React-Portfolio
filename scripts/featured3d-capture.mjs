@@ -1,6 +1,7 @@
 import { chromium } from 'playwright';
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import { NECK_FORWARD, NECK_SEAT, neckClearance } from '../src/components/Featured3D/featured3d.js';
 
 // Stills and clearance checks for the armour display on the last featured row
 // (VITE_FEATURED_3D=true), at exact scroll positions:
@@ -103,15 +104,20 @@ const check = (progress, { boxes, keepClear, sideways }) => {
   const at = `p=${progress.toFixed(3)}`;
   if (sideways > 0) problems.push(`${at}: page scrolls sideways by ${sideways}px`);
   if (!boxes) return;
-  const { helmet, cuirass, canvas } = boxes;
+  const { helmet, cuirass, canvas, pose } = boxes;
   if (helmet.bottom > cuirass.top + 0.5 && Math.min(helmet.right, cuirass.right) > Math.max(helmet.left, cuirass.left)) {
-    // Seated, the helmet's cords hang a little below the top of the collar,
-    // in front of it (NECK_SEAT in featured3d.js). That overlap is allowed
-    // only when the two are in line; anywhere else the boxes must not meet.
+    // Seated, the helmet's knot hangs a little below the top of the collar,
+    // inside its opening (NECK_SEAT in featured3d.js). The boxes may overlap
+    // only while the helmet is exactly in its seated line over the chest
+    // piece (same way round, NECK_FORWARD in front of its centre) and no
+    // lower than seated; anywhere else they must not meet.
     const overlap = helmet.bottom - cuirass.top;
-    const offCentre = Math.abs(helmet.left + helmet.right - cuirass.left - cuirass.right) / 2;
-    const inLine = offCentre < (cuirass.right - cuirass.left) * 0.03;
-    if (!inLine || overlap > (cuirass.bottom - cuirass.top) * 0.09) problems.push(`${at}: helmet and chest piece boxes overlap by ${overlap.toFixed(1)}px`);
+    const near = (a, b) => Math.abs(a - b) < 1e-6;
+    const inLine =
+      near(pose.helmet.yaw, pose.cuirass.yaw) &&
+      near(pose.helmet.x - pose.cuirass.x, Math.sin(pose.cuirass.yaw) * NECK_FORWARD) &&
+      near(pose.helmet.z - pose.cuirass.z, Math.cos(pose.cuirass.yaw) * NECK_FORWARD);
+    if (!inLine || neckClearance(pose) < -NECK_SEAT - 1e-6) problems.push(`${at}: helmet and chest piece boxes overlap by ${overlap.toFixed(1)}px`);
   }
   for (const [name, piece] of [
     ['helmet', helmet],

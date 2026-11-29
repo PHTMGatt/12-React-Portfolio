@@ -7,6 +7,7 @@ import {
   FORWARD,
   HEADER,
   HOLD_TO,
+  NECK_FORWARD,
   NECK_LIFT,
   NECK_SEAT,
   PIECES,
@@ -20,6 +21,13 @@ import {
 
 const steps = (from, to, step = 0.005) => Array.from({ length: Math.round((to - from) / step) + 1 }, (_, index) => from + index * step);
 const close = (a, b, tolerance = 1e-9) => Math.abs(a - b) <= tolerance;
+// The helmet is where it sits when the display is finished: facing the same
+// way as the chest piece and NECK_FORWARD in front of its centre, measured
+// along the way the display faces.
+const inLine = (pose) =>
+  close(pose.helmet.yaw, pose.cuirass.yaw) &&
+  close(pose.helmet.x - pose.cuirass.x, Math.sin(pose.cuirass.yaw) * NECK_FORWARD) &&
+  close(pose.helmet.z - pose.cuirass.z, Math.cos(pose.cuirass.yaw) * NECK_FORWARD);
 
 test('featured 3D: row progress is 0 at the centre of the screen, positive below it', () => {
   assert.equal(rowProgress(450, 0, 900), 0);
@@ -34,7 +42,6 @@ test('armour: the pieces start apart, well back and turned away', () => {
     const done = armourPose(0, side);
     assert.equal(start.assembled, 0);
     assert.equal(start.seat, 0);
-    assert.equal(start.forge, 0);
     for (const name of ['helmet', 'cuirass']) {
       assert.ok(start[name].z < done[name].z - 1, `${name} starts further back`);
       assert.ok(Math.abs(start[name].yaw - done[name].yaw) > Math.PI / 2, `${name} starts turned away`);
@@ -52,10 +59,8 @@ test('armour: the finished display is one piece, forward, and holds through the 
       const pose = armourPose(progress, side);
       assert.equal(pose.assembled, 1);
       assert.equal(pose.seat, 1);
-      assert.equal(pose.forge, 1);
       // Helmet over the chest piece, seated on the collar, facing the same way.
-      assert.ok(close(pose.helmet.x, pose.cuirass.x));
-      assert.ok(close(pose.helmet.yaw, pose.cuirass.yaw));
+      assert.ok(inLine(pose));
       assert.ok(close(neckClearance(pose), -NECK_SEAT));
       // Toward the reader, and only turning a few degrees while it holds.
       assert.ok(close(pose.cuirass.z, FORWARD));
@@ -77,9 +82,7 @@ test('armour: the pieces never cut into each other', () => {
       const clearance = neckClearance(pose);
       // The helmet only comes down onto the collar once the two are in line:
       // same place, same way round, same depth apart as when finished.
-      const inLine =
-        close(pose.helmet.x, pose.cuirass.x) && close(pose.helmet.yaw, pose.cuirass.yaw) && close(pose.helmet.z - pose.cuirass.z, 0.037);
-      if (!inLine) assert.ok(clearance >= NECK_LIFT - NECK_SEAT - 1e-9, `clear air at ${progress.toFixed(3)}: ${clearance}`);
+      if (!inLine(pose)) assert.ok(clearance >= NECK_LIFT - NECK_SEAT - 1e-9, `clear air at ${progress.toFixed(3)}: ${clearance}`);
       assert.ok(clearance >= -NECK_SEAT - 1e-9, `never lower than seated at ${progress.toFixed(3)}`);
     }
   }

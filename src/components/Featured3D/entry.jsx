@@ -137,6 +137,7 @@ export default function Featured3D() {
     // little so wheel steps read as one move.
     let shown = null;
     let view = null;
+    let pose = null;
     let centre = 0;
     let placed = '';
 
@@ -181,7 +182,8 @@ export default function Featured3D() {
       if (Math.abs(target - shown) < 0.0005) shown = target;
 
       const light = document.documentElement.getAttribute('data-theme') === 'light';
-      mounted.render({ view, pose: armourPose(shown, layout.side), shadow: light ? 0.3 : 0.6, backlight: light ? 0 : 1 });
+      pose = armourPose(shown, layout.side);
+      mounted.render({ view, pose, light });
       setLive(true);
       if (shown !== target && visible) frame = requestAnimationFrame(draw);
       else last = 0;
@@ -234,7 +236,7 @@ export default function Featured3D() {
           piece.top += origin.top;
           piece.bottom += origin.top;
         }
-        return { ...found, canvas: box(origin), centre };
+        return { ...found, canvas: box(origin), centre, pose, drawn: mounted.drawn };
       },
     };
     draw();
