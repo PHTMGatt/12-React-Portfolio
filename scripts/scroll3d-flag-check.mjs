@@ -11,7 +11,7 @@ if (!fs.existsSync(path.join(dist, 'index.html'))) {
   process.exit(1);
 }
 const files = fs.readdirSync(path.join(dist, 'assets'));
-const leaked = files.filter((name) => /Scroll3DSection|katanaScene|featuredScene|ivory-katana/.test(name));
+const leaked = files.filter((name) => /Scroll3DSection|katanaScene|armourScene|ivory-/.test(name));
 const scripts = files.filter((name) => name.endsWith('.js'));
 for (const name of scripts) {
   const source = fs.readFileSync(path.join(dist, 'assets', name), 'utf8');

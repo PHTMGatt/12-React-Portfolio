@@ -1,44 +1,79 @@
-/* 3D featured-work rows (home page, behind VITE_FEATURED_3D). The rows are
-   the normal FeaturedStudy rows; this only adds the canvas that draws their
-   images as panels, and room around the last row for the katana. */
+/* The armour display on the last featured row (home page, behind
+   VITE_FEATURED_3D). The rows above it are the normal FeaturedStudy rows. The
+   last one is wrapped in a stage: the row, the room the display needs above
+   and below it, and the canvas the display is drawn on. */
 
-.featured3d-root {
+.featured3d-stage {
   position: relative;
+  /* The same space as between any two rows. */
+  margin-top: clamp(3.5rem, 8vw, 6rem);
 }
 
-/* One canvas for every row. It sits in the page and scrolls with it; the
-   script moves it to wherever the screen is each time it draws. It never takes
-   a touch or a click: the image link under it still does. */
+/* Room for a display taller than the row. Only for visitors who get the live
+   display, and from the first paint, so nothing moves when it arrives. */
+.featured3d-stage--armed {
+  padding-block: clamp(4rem, calc(40vh - 12rem), 16rem);
+}
+
+/* The canvas sits in the page and scrolls with it; the script only sizes it.
+   It never takes a touch or a click: the image link under it still does. */
 .featured3d__canvas {
   position: absolute;
-  top: 0;
-  left: 0;
   z-index: 1;
   display: block;
   pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.5s var(--ease);
 }
 
-/* Text and links are always above the canvas, so nothing drawn can cover
-   them. */
-.featured3d-root--live .featured-study__content {
+.featured3d-stage--live .featured3d__canvas {
+  opacity: 1;
+}
+
+/* Text and links are always above the canvas, and the canvas stops short of
+   them, so nothing drawn can cover them. */
+.featured3d-stage--armed .featured-study__content {
   position: relative;
   z-index: 2;
 }
 
-/* The panel replaces the flat image; its frame stays as the place it lifts
-   out of, and where its shadow lands. */
-.featured3d-root--live .featured-study__media img {
-  visibility: hidden;
+/* The display takes the image's place: the image and its frame fade out as
+   the display fades in, and keep their space. */
+.featured3d-stage .featured-study__media {
+  transition:
+    border-color 0.5s var(--ease),
+    background-color 0.5s var(--ease),
+    box-shadow 0.5s var(--ease);
 }
 
-.featured3d-root--live .featured-study__media {
-  background: var(--surface-raised);
+.featured3d-stage .featured-study__media img {
+  transition:
+    opacity 0.5s var(--ease),
+    transform 0.6s var(--ease);
+}
+
+.featured3d-stage--live .featured-study__media {
+  border-color: transparent;
+  background-color: transparent;
   box-shadow: none;
 }
 
-/* The katana comes out past the last row's image: give it room above and
-   below, clear of the rows around it. */
-.featured3d-root--live .featured-study:last-of-type {
-  margin-top: clamp(7rem, 15vw, 12rem);
-  margin-bottom: clamp(3rem, 8vw, 6rem);
+.featured3d-stage--live .featured-study__media img {
+  opacity: 0;
+}
+
+/* Phones and tablets: the display stands above the text, on the image's
+   space, so it needs its room above the row only. */
+@media (max-width: 900px) {
+  .featured3d-stage--armed {
+    padding-block: clamp(8rem, calc(83vw + 2rem), 22rem) 0;
+  }
+}
+
+/* A short, wide screen (a phone on its side): the image's space is already
+   taller than the screen. */
+@media (max-width: 900px) and (max-height: 520px) {
+  .featured3d-stage--armed {
+    padding-block: 2rem 0;
+  }
 }

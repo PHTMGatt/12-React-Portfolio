@@ -2,24 +2,27 @@ import { chromium } from 'playwright';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 
-// Stills of the 3D featured-work rows (VITE_FEATURED_3D=true) at exact scroll
-// positions, for review and for building the demo videos:
+// Stills and clearance checks for the armour display on the last featured row
+// (VITE_FEATURED_3D=true), at exact scroll positions:
 //   node scripts/featured3d-capture.mjs <base-url> <out-dir> <size> <positions> [theme] [prefix] [mode]
-//   size       1440x900 | 390x844 | 844x390 | ...
-//   positions  comma-separated "row:offset" pairs: the row's image centred on
-//              the screen, moved down by `offset` screen heights (0.3 = still
-//              arriving, -0.3 = leaving); or "sweep:<frames>" for a pass down
-//              through every row and part of the way back
+//   size       1918x950 | 1440x900 | 390x844 | 844x390 | ...
+//   positions  comma-separated rowProgress() values for the display (0 =
+//              centred under the header, 0.5 = at the bottom edge, negative =
+//              moving off the top), each saved as a still; or
+//              "sweep:<steps>" to check every step from 1.2 to -1.2 and back
+//              without saving stills
 //   mode       live (default) | reduced | flat (no wait for the 3D scene)
-// Each frame is stepped to its exact pose and captured once it has drawn, so a
-// video joined from them shows the motion design, not real-time speed.
-const [base = 'http://127.0.0.1:4391', out = 'artifacts/featured3d', size = '1440x900', positions = '0:0', theme = 'dark', prefix = '', mode = 'live'] =
+// Every position is stepped to its exact pose and checked: no piece may cut
+// into the other, leave the canvas, or cover text, a link or another row, and
+// the page may not scroll sideways. Exits 1 if any check fails.
+// Stepped frames show the design, not real-time smoothness.
+const [base = 'http://127.0.0.1:4441', out = 'artifacts/featured3d', size = '1440x900', positions = '0', theme = 'dark', prefix = '', mode = 'live'] =
   process.argv.slice(2);
 const [width, height] = size.split('x').map(Number);
 const mobile = width < 900;
 const sweep = positions.startsWith('sweep:');
 
-const args = ['--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--enable-gpu'];
+const args = ['--ignore-gpu-blocklist', '--enable-gpu', '--use-angle=d3d11', '--enable-unsafe-swiftshader'];
 const browser = await chromium.launch({ headless: true, args }).catch(() => chromium.launch({ headless: true, channel: 'chrome', args }));
 const context = await browser.newContext({
   viewport: { width, height },
@@ -38,11 +41,28 @@ page.on('console', (message) => {
 await page.goto(`${base}/`);
 await page.locator('h1').first().waitFor();
 // Set through the style object: the built site's CSP blocks injected <style>.
-await page.evaluate(() => document.documentElement.style.setProperty('scroll-behavior', 'auto', 'important'));
-await page.locator('.featured-study').first().scrollIntoViewIfNeeded();
-if (mode === 'live') await page.locator('[data-featured3d-state="live"]').waitFor({ timeout: 60000 });
-else await page.waitForTimeout(1500);
-await fs.mkdir(out, { recursive: true });
+await page.evaluate(() => {
+  document.documentElement.style.scrollBehavior = 'auto';
+});
+
+const stage = page.locator('.featured3d-stage');
+const goTo = (progress) =>
+  page.evaluate((p) => {
+    const stageElement = document.querySelector('.featured3d-stage');
+    const rect = stageElement.querySelector('.featured-study__media').getBoundingClientRect();
+    // The display's own centre once it is live; the image's until then.
+    const centre = (stageElement.featured3d?.boxes()?.centre ?? rect.top + rect.height / 2) + window.scrollY;
+    const header = 72;
+    window.scrollTo(0, Math.round(centre - header - (window.innerHeight - header) * (0.5 + p)));
+  }, progress);
+
+if (mode === 'live') {
+  // Bring the row near so the scene loads, then wait for its first frame.
+  await goTo(0.9);
+  await page.waitForFunction(() => document.querySelector('.featured3d-root')?.dataset.featured3dState === 'live', null, { timeout: 60000 });
+  // The image fades out as the display fades in.
+  await page.waitForTimeout(700);
+}
 
 const renderer = await page.evaluate(() => {
   const gl = document.createElement('canvas').getContext('webgl2');
@@ -50,47 +70,86 @@ const renderer = await page.evaluate(() => {
   return info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : 'unknown';
 });
 
-// The page offset that puts each row's image at the centre of the screen.
-const centres = await page.evaluate(() =>
-  [...document.querySelectorAll('.featured-study__media')].map((media) => {
-    const rect = media.getBoundingClientRect();
-    return rect.top + rect.height / 2 + window.scrollY - window.innerHeight / 2;
-  })
-);
+// One position: settle the pose, then measure.
+const measure = async (progress) => {
+  await goTo(progress);
+  return page.evaluate(async () => {
+    const stageElement = document.querySelector('.featured3d-stage');
+    stageElement.featured3d?.settle();
+    await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+    const boxes = stageElement.featured3d?.boxes() || null;
+    const rect = (element) => {
+      const r = element.getBoundingClientRect();
+      return { left: r.left, top: r.top, right: r.right, bottom: r.bottom };
+    };
+    // Everything a piece must stay clear of: this row's text, and every other
+    // row, heading and link in the section.
+    const section = stageElement.closest('section');
+    const keepClear = [
+      ...stageElement.querySelectorAll('.featured-study__content'),
+      ...section.querySelectorAll('.featured3d-root > .featured-study, .section-header, .home__more a'),
+    ].map(rect);
+    return {
+      boxes,
+      keepClear,
+      scrollY: window.scrollY,
+      sideways: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    };
+  });
+};
 
-let stops;
+const problems = [];
+const check = (progress, { boxes, keepClear, sideways }) => {
+  const at = `p=${progress.toFixed(3)}`;
+  if (sideways > 0) problems.push(`${at}: page scrolls sideways by ${sideways}px`);
+  if (!boxes) return;
+  const { helmet, cuirass, canvas } = boxes;
+  if (helmet.bottom > cuirass.top + 0.5 && Math.min(helmet.right, cuirass.right) > Math.max(helmet.left, cuirass.left)) {
+    // Seated, the helmet's cords hang a little below the top of the collar,
+    // in front of it (NECK_SEAT in featured3d.js). That overlap is allowed
+    // only when the two are in line; anywhere else the boxes must not meet.
+    const overlap = helmet.bottom - cuirass.top;
+    const offCentre = Math.abs(helmet.left + helmet.right - cuirass.left - cuirass.right) / 2;
+    const inLine = offCentre < (cuirass.right - cuirass.left) * 0.03;
+    if (!inLine || overlap > (cuirass.bottom - cuirass.top) * 0.09) problems.push(`${at}: helmet and chest piece boxes overlap by ${overlap.toFixed(1)}px`);
+  }
+  for (const [name, piece] of [
+    ['helmet', helmet],
+    ['cuirass', cuirass],
+  ]) {
+    if (piece.left < canvas.left - 0.5 || piece.right > canvas.right + 0.5 || piece.top < canvas.top - 0.5 || piece.bottom > canvas.bottom + 0.5)
+      problems.push(`${at}: ${name} leaves the canvas`);
+    for (const clear of keepClear) {
+      if (piece.left < clear.right && piece.right > clear.left && piece.top < clear.bottom && piece.bottom > clear.top)
+        problems.push(`${at}: ${name} is over text or another row`);
+    }
+  }
+};
+
+await fs.mkdir(out, { recursive: true });
+const report = { size, theme, mode, renderer, state: null, positions: [] };
 if (sweep) {
-  const frames = Number(positions.split(':')[1]);
-  const from = centres[0] - height * 0.75;
-  const to = centres[centres.length - 1] + height * 0.5;
-  const back = centres[centres.length - 1] - height * 0.25;
-  // Down through every row, then part of the way back up.
-  stops = Array.from({ length: frames }, (_, index) => {
-    const t = index / (frames - 1);
-    return { top: t < 0.84 ? from + ((to - from) * t) / 0.84 : to + ((back - to) * (t - 0.84)) / 0.16 };
-  });
+  const steps = Number(positions.split(':')[1]) || 60;
+  const down = Array.from({ length: steps + 1 }, (_, index) => 1.2 - (2.4 * index) / steps);
+  for (const progress of [...down, ...down.slice().reverse()]) check(progress, await measure(progress));
+  report.positions = [`sweep of ${steps * 2 + 2} positions`];
 } else {
-  stops = positions.split(',').map((pair) => {
-    const [row, offset] = pair.split(':').map(Number);
-    return { top: centres[row] - offset * height, name: `r${row + 1}_${offset}` };
-  });
+  for (const value of positions.split(',')) {
+    const progress = Number(value);
+    const measured = await measure(progress);
+    check(progress, measured);
+    const name = `${prefix}${size}-${theme}-p${value}.png`;
+    await page.screenshot({ path: path.join(out, name) });
+    report.positions.push({ progress, file: name, boxes: measured.boxes });
+  }
 }
-
-let index = 0;
-for (const stop of stops) {
-  await page.evaluate((top) => {
-    window.scrollTo(0, Math.round(top));
-    return new Promise((done) =>
-      requestAnimationFrame(() => {
-        document.querySelector('.featured3d-root')?.featured3d?.settle();
-        requestAnimationFrame(() => requestAnimationFrame(done));
-      })
-    );
-  }, stop.top);
-  if (!sweep) await page.waitForTimeout(350);
-  const name = sweep ? `${prefix}${String(index).padStart(4, '0')}.png` : `${prefix}${size}-${theme}-${stop.name}.png`;
-  await page.screenshot({ path: path.join(out, name) });
-  index += 1;
-}
-console.log(JSON.stringify({ size, theme, mode, frames: stops.length, renderer, errors }));
+report.state = await page.evaluate(() => {
+  const root = document.querySelector('.featured3d-root');
+  return `${root?.dataset.featured3dState} (${root?.dataset.featured3dReason})`;
+});
+report.stageCount = await stage.count();
+report.errors = errors;
+report.problems = problems;
+console.log(JSON.stringify(report, (key, value) => (typeof value === 'number' ? Math.round(value * 10) / 10 : value)));
 await browser.close();
+if (errors.length || problems.length) process.exit(1);
