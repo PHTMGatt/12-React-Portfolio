@@ -49,7 +49,7 @@ const REST = {
 // brings the pieces closer together in height, so they can never touch.
 const APART = {
   cuirass: { x: -0.1, y: -0.02, z: -1.25, yaw: 2.2 },
-  helmet: { x: 0.13, y: 0.16, z: -1.7, yaw: -2.5 },
+  helmet: { x: 0.13, y: 0.27, z: -1.7, yaw: -2.5 },
 };
 
 // rowProgress() values: where the pieces start to move, where the display is

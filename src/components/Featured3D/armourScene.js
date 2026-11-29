@@ -70,7 +70,7 @@ export function mountScene(canvas, assets, { onLost } = {}) {
   // The filmic curve gives deep shadows and takes the yellow out of the
   // ivory's highlights.
   renderer.toneMapping = ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.05;
+  renderer.toneMappingExposure = 1.15;
   renderer.setClearColor(0x000000, 0);
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = PCFSoftShadowMap;
