@@ -50,7 +50,6 @@
 
 .featured3d__grid {
   position: relative;
-  width: 100%;
   display: grid;
   grid-template-columns: minmax(0, 1.18fr) minmax(0, 1fr);
   pointer-events: none;

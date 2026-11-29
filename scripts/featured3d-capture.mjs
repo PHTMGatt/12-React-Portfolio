@@ -64,7 +64,7 @@ for (const stop of stops) {
     window.scrollTo(0, Math.round(top + p * travel));
     return new Promise((done) =>
       requestAnimationFrame(() => {
-        track.featured3d?.settle(Math.min(1, Math.max(0, p)));
+        track.featured3d?.settle(Math.min(1, Math.max(0, p)), Math.min(1, Math.max(0, 1 + p * travel / (window.innerHeight - nav))));
         requestAnimationFrame(() => requestAnimationFrame(done));
       })
     );

@@ -5,6 +5,7 @@
 import {
   ACESFilmicToneMapping,
   Box3,
+  Color,
   DirectionalLight,
   ExtrudeGeometry,
   Group,
@@ -30,6 +31,9 @@ import { CAMERA_DISTANCE, CARD, layoutFor, sceneAt } from './featured3d.js';
 // How quickly the scene catches up with the scroll position, in milliseconds.
 const FOLLOW_MS = 130;
 const STEEL = 0x39424f;
+// The fill light leans toward each project's own colour while it is held:
+// Zombies Hub blue, Fairway green, Daily Bytes red, and the forge's amber.
+const TINTS = [0x4f8cff, 0x3fbf7f, 0xe0584f, 0xff9a3c].map((hex) => new Color(0x38bdf8).lerp(new Color(hex), 0.55));
 
 // Download the model and the project images. No canvas or WebGL is needed
 // yet, so this can finish before the stage replaces the flat cards.
@@ -113,7 +117,7 @@ function buildCard(map, steel) {
   return { card, print, geometries: [slab, face] };
 }
 
-export function mountScene(canvas, assets, { progress = 0, onLost, onFrame } = {}) {
+export function mountScene(canvas, assets, { progress = 0, enter = 1, onLost, onFrame } = {}) {
   const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
   renderer.outputColorSpace = SRGBColorSpace;
   renderer.toneMapping = ACESFilmicToneMapping;
@@ -133,7 +137,7 @@ export function mountScene(canvas, assets, { progress = 0, onLost, onFrame } = {
   // falls down and to the left across the cards. A cool fill and a rim light
   // from behind, both in the site's cyan, keep the shadow side blue, not
   // black, and draw the blade's edge against the dark page.
-  const key = new DirectionalLight(0xfff1dc, 3.2);
+  const key = new DirectionalLight(0xfff1dc, 3.6);
   key.position.set(2.4, 3.4, 5.4);
   key.castShadow = true;
   key.shadow.mapSize.set(2048, 2048);
@@ -198,6 +202,8 @@ export function mountScene(canvas, assets, { progress = 0, onLost, onFrame } = {
 
   let target = progress;
   let shown = progress;
+  let enterTarget = enter;
+  let enterShown = enter;
   let frame = 0;
   let last = 0;
   let width = 0;
@@ -234,7 +240,9 @@ export function mountScene(canvas, assets, { progress = 0, onLost, onFrame } = {
     pivot.rotation.set(katana.tilt, 0, katana.lean);
     pivot.scale.setScalar(katana.halfLength / halfLength);
     spin.rotation.y = katana.spin;
-    forge.intensity = 9 * pose.forge;
+    forge.intensity = 5 * pose.forge;
+    const tint = Math.min(TINTS.length - 1, Math.floor(pose.carousel));
+    fill.color.lerpColors(TINTS[tint], TINTS[Math.min(TINTS.length - 1, tint + 1)], pose.carousel - tint);
     forge.position.set(katana.x + 0.5, katana.y + 0.3, katana.z + 1.1);
     pose.cards.forEach((at, index) => {
       const { card } = cards[index];
@@ -243,7 +251,7 @@ export function mountScene(canvas, assets, { progress = 0, onLost, onFrame } = {
       card.scale.setScalar(at.width);
       // Far cards are dimmer, so the held one is where the eye goes.
       cards[index].print.color.setScalar(at.light);
-      cards[index].print.emissiveIntensity = 0.42 * at.light;
+      cards[index].print.emissiveIntensity = (0.42 - 0.14 * at.pop) * at.light;
     });
   };
 
@@ -284,13 +292,15 @@ export function mountScene(canvas, assets, { progress = 0, onLost, onFrame } = {
     last = now || 0;
     shown += (target - shown) * (1 - Math.exp(-elapsed / FOLLOW_MS));
     if (Math.abs(target - shown) < 0.0003) shown = target;
+    enterShown += (enterTarget - enterShown) * (1 - Math.exp(-elapsed / FOLLOW_MS));
+    if (Math.abs(enterTarget - enterShown) < 0.002) enterShown = enterTarget;
 
-    const pose = sceneAt(shown, { aspect, layout, count: cards.length });
+    const pose = sceneAt(shown, { aspect, layout, count: cards.length, enter: enterShown });
     place(pose);
     renderer.render(scene, camera);
     frames += 1;
     onFrame?.({ rect: frontRect(pose), active: pose.active });
-    if (shown !== target) frame = requestAnimationFrame(draw);
+    if (shown !== target || enterShown !== enterTarget) frame = requestAnimationFrame(draw);
     else last = 0;
   };
 
@@ -314,15 +324,18 @@ export function mountScene(canvas, assets, { progress = 0, onLost, onFrame } = {
     get pending() {
       return Boolean(frame);
     },
-    setProgress(value) {
-      if (value === target) return;
+    setProgress(value, entering = 1) {
+      if (value === target && entering === enterTarget) return;
       target = value;
+      enterTarget = entering;
       schedule();
     },
     // Jump straight to the exact pose (used when the page captures stills).
-    settle(value = target) {
+    settle(value = target, entering = enterTarget) {
       target = value;
       shown = value;
+      enterTarget = entering;
+      enterShown = entering;
       if (frame) cancelAnimationFrame(frame);
       draw();
     },

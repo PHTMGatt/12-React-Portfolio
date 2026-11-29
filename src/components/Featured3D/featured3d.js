@@ -89,21 +89,21 @@ export function layoutFor(width, height) {
 export const LAYOUTS = {
   desktop: {
     front: { x: -0.42, y: -0.02, width: 0.4, z: 0.3, yaw: 0.3, pitch: -0.05, roll: -0.014 },
-    ring: { x: -0.2, y: 0.1, z: -1.25, rx: 0.78, rz: 1.5, phase: 0.72, width: 0.3, turn: 0.85, spread: 0.3 },
+    ring: { x: -0.6, y: 0.14, z: -1.25, rx: 0.5, rz: 1.5, phase: 0.72, width: 0.3, turn: 0.85, spread: 0.3 },
     axis: { x: -0.04, y: 0.02, from: { z: -2.1, length: 0.8 }, to: { z: -0.95, length: 1.02 }, tilt: 0.14, lean: 0.07 },
-    finale: { x: 0.16, y: -0.04, length: 1.3, tilt: 1.0, lean: 0.44, from: -0.5, to: 0.55 },
+    finale: { x: 0.16, y: -0.04, length: 1.3, tilt: 1.0, lean: 0.44, from: -0.22, to: 0.8 },
   },
   phone: {
     front: { x: -0.02, y: 0.46, width: 0.9, z: 0.3, yaw: 0.2, pitch: -0.04, roll: -0.012 },
     ring: { x: 0.1, y: 0.62, z: -1.3, rx: 1.15, rz: 1.4, phase: 0.72, width: 0.62, turn: 0.8, spread: 0.2 },
     axis: { x: 0.5, y: 0.5, from: { z: -2.2, length: 0.62 }, to: { z: -1.0, length: 0.74 }, tilt: 0.14, lean: 0.07 },
-    finale: { x: 0.06, y: -0.02, length: 0.82, tilt: 1.0, lean: 0.36, from: -0.36, to: 0.42 },
+    finale: { x: 0.06, y: -0.02, length: 0.82, tilt: 1.0, lean: 0.36, from: -0.16, to: 0.55 },
   },
   landscape: {
     front: { x: -0.5, y: -0.04, width: 0.4, z: 0.3, yaw: 0.28, pitch: -0.05, roll: -0.014 },
-    ring: { x: -0.3, y: 0.1, z: -1.25, rx: 0.7, rz: 1.5, phase: 0.72, width: 0.28, turn: 0.85, spread: 0.26 },
+    ring: { x: -0.64, y: 0.12, z: -1.25, rx: 0.46, rz: 1.5, phase: 0.72, width: 0.28, turn: 0.85, spread: 0.26 },
     axis: { x: -0.1, y: 0, from: { z: -2.1, length: 0.8 }, to: { z: -0.95, length: 1.0 }, tilt: 0.14, lean: 0.07 },
-    finale: { x: 0.2, y: -0.02, length: 1.25, tilt: 1.0, lean: 0.44, from: -0.5, to: 0.5 },
+    finale: { x: 0.2, y: -0.02, length: 1.25, tilt: 1.0, lean: 0.44, from: -0.22, to: 0.7 },
   },
 };
 
@@ -142,7 +142,9 @@ function cardAt(offset, count, layout, aspect) {
 // Everything the scene needs for one scroll position.
 //   aspect  the stage's width over its height
 //   layout  'desktop' | 'phone' | 'landscape'
-export function sceneAt(progress, { aspect = 1, layout = 'desktop', count = 4 } = {}) {
+//   enter   0 as the stage first comes onto the screen, 1 once it is pinned:
+//           the katana arrives first, small and far, then the cards
+export function sceneAt(progress, { aspect = 1, layout = 'desktop', count = 4, enter = 1 } = {}) {
   const staging = LAYOUTS[layout] || LAYOUTS.desktop;
   const p = clamp01(progress);
   const carousel = carouselAt(p, count);
@@ -165,8 +167,20 @@ export function sceneAt(progress, { aspect = 1, layout = 'desktop', count = 4 } 
     spin: 1.1 * Math.PI * carousel + 1.4 * (p - 0.5) + 2 * Math.PI * out,
   };
 
+  const arrive = ramp(0.05, 0.65, enter);
+  katana.z -= (1 - arrive) * 1.6;
+  katana.halfLength *= mix(0.4, 1, arrive);
+
   const cards = [];
-  for (let index = 0; index < count; index += 1) cards.push(cardAt(index - carousel, count, staging, aspect));
+  for (let index = 0; index < count; index += 1) {
+    const card = cardAt(index - carousel, count, staging, aspect);
+    // Each card comes up from further back, the held one last.
+    const land = ramp(0.3, 1, enter + 0.06 * Math.abs(index - carousel));
+    card.z -= (1 - land) * 1.5;
+    card.y -= (1 - land) * 0.3;
+    card.light *= land;
+    cards.push(card);
+  }
 
   // `forge` is the warm light of the finale.
   return { carousel, active: activeIndex(p, count), build, out, forge: build, katana, cards };

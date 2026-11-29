@@ -33,12 +33,18 @@ const Featured3DStage = ({ studies, scene, assets, activeRef, onLost }) => {
       track.style.setProperty('--featured3d-bleed', '0px');
       track.style.setProperty('--featured3d-bleed', `${track.getBoundingClientRect().left}px`);
     };
+    // 0 as the stage comes onto the screen, 1 once it is pinned.
+    const entering = () => {
+      const nav = navHeight();
+      const span = window.innerHeight - nav;
+      return Math.min(1, Math.max(0, (window.innerHeight - track.getBoundingClientRect().top) / span));
+    };
     const update = () => {
       const p = progress();
       const current = activeIndex(p, count);
       activeRef.current = current;
       setActive(current);
-      mounted?.setProgress(p);
+      mounted?.setProgress(p, entering());
     };
     // Lay the (invisible) case-study link over the held card.
     const onFrame = ({ rect }) => {
@@ -52,7 +58,7 @@ const Featured3DStage = ({ studies, scene, assets, activeRef, onLost }) => {
 
     bleed();
     try {
-      mounted = scene.mountScene(canvasRef.current, assets, { progress: progress(), onLost, onFrame });
+      mounted = scene.mountScene(canvasRef.current, assets, { progress: progress(), enter: entering(), onLost, onFrame });
       // For the capture scripts: lets them step the scene to exact poses.
       track.featured3d = mounted;
     } catch {
