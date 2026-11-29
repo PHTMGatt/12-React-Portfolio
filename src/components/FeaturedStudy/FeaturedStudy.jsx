@@ -4,10 +4,67 @@ import GithubMark from '../GithubMark/GithubMark';
 import ProjectImage from '../ProjectImage/ProjectImage';
 import './FeaturedStudy.css';
 
-const FeaturedStudy = ({ study, index = 0, eager = false, headingLevel = 3 }) => {
+// The text half of a featured study: kicker, title, tagline, role, stats,
+// stack and links.
+export const FeaturedStudyContent = ({ study, headingLevel = 3 }) => {
   const Heading = `h${headingLevel}`;
   const repo = study.links.find((link) => link.href.includes('github.com'));
   const live = study.links.find((link) => !link.href.includes('github.com'));
+
+  return (
+    <div className="featured-study__content">
+      <p className="eyebrow">{study.kicker}</p>
+      <Heading className="featured-study__title">
+        <Link to={`/work/${study.slug}`}>{study.title}</Link>
+      </Heading>
+      <p className="featured-study__tagline">{study.tagline}</p>
+      <p className="featured-study__role">
+        <span>My role</span>
+        {study.role}
+      </p>
+
+      <dl className="featured-study__stats">
+        {study.highlights.map((item) => (
+          <div key={item.label}>
+            <dt>{item.value}</dt>
+            <dd>{item.label}</dd>
+          </div>
+        ))}
+      </dl>
+
+      <ul className="chip-list" aria-label={`${study.title} technologies`}>
+        {study.stack.map((tech) => (
+          <li key={tech} className="chip">
+            {tech}
+          </li>
+        ))}
+      </ul>
+
+      <div className="featured-study__actions">
+        {repo && (
+          <a className="btn btn-secondary" href={repo.href} target="_blank" rel="noopener noreferrer">
+            <GithubMark aria-hidden="true" />
+            GitHub
+            <span className="sr-only">: {repo.label} (opens in a new tab)</span>
+          </a>
+        )}
+        {live && (
+          <a className="btn btn-secondary" href={live.href} target="_blank" rel="noopener noreferrer">
+            Live
+            <ArrowUpRight size={17} aria-hidden="true" />
+            <span className="sr-only">: {study.title} live site (opens in a new tab)</span>
+          </a>
+        )}
+        <Link to={`/work/${study.slug}`} className="btn btn-primary">
+          Read the case study
+          <ArrowRight size={17} aria-hidden="true" />
+        </Link>
+      </div>
+    </div>
+  );
+};
+
+const FeaturedStudy = ({ study, index = 0, eager = false, headingLevel = 3 }) => {
 
   return (
     <article className={`featured-study${index % 2 ? ' featured-study--flip' : ''}`}>
@@ -23,55 +80,7 @@ const FeaturedStudy = ({ study, index = 0, eager = false, headingLevel = 3 }) =>
         />
       </Link>
 
-      <div className="featured-study__content">
-        <p className="eyebrow">{study.kicker}</p>
-        <Heading className="featured-study__title">
-          <Link to={`/work/${study.slug}`}>{study.title}</Link>
-        </Heading>
-        <p className="featured-study__tagline">{study.tagline}</p>
-        <p className="featured-study__role">
-          <span>My role</span>
-          {study.role}
-        </p>
-
-        <dl className="featured-study__stats">
-          {study.highlights.map((item) => (
-            <div key={item.label}>
-              <dt>{item.value}</dt>
-              <dd>{item.label}</dd>
-            </div>
-          ))}
-        </dl>
-
-        <ul className="chip-list" aria-label={`${study.title} technologies`}>
-          {study.stack.map((tech) => (
-            <li key={tech} className="chip">
-              {tech}
-            </li>
-          ))}
-        </ul>
-
-        <div className="featured-study__actions">
-          {repo && (
-            <a className="btn btn-secondary" href={repo.href} target="_blank" rel="noopener noreferrer">
-              <GithubMark aria-hidden="true" />
-              GitHub
-              <span className="sr-only">: {repo.label} (opens in a new tab)</span>
-            </a>
-          )}
-          {live && (
-            <a className="btn btn-secondary" href={live.href} target="_blank" rel="noopener noreferrer">
-              Live
-              <ArrowUpRight size={17} aria-hidden="true" />
-              <span className="sr-only">: {study.title} live site (opens in a new tab)</span>
-            </a>
-          )}
-          <Link to={`/work/${study.slug}`} className="btn btn-primary">
-            Read the case study
-            <ArrowRight size={17} aria-hidden="true" />
-          </Link>
-        </div>
-      </div>
+      <FeaturedStudyContent study={study} headingLevel={headingLevel} />
     </article>
   );
 };
