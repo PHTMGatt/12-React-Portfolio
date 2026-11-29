@@ -75,6 +75,11 @@ const renderer = await page.evaluate(() => {
 // One position: settle the pose, then measure.
 const measure = async (progress) => {
   await goTo(progress);
+  // The row slides a few pixels as it enters the screen (the site's own
+  // scroll reveal), and the display rides with it. Aim again from where the
+  // display is now, so the same position always gives the same picture.
+  await page.evaluate(() => document.querySelector('.featured3d-stage')?.featured3d?.settle());
+  await goTo(progress);
   return page.evaluate(async () => {
     const stageElement = document.querySelector('.featured3d-stage');
     stageElement.featured3d?.settle();
