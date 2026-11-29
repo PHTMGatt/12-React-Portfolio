@@ -13,11 +13,12 @@ import { NECK_FORWARD, NECK_SEAT, neckClearance } from '../src/components/Featur
 //              "sweep:<steps>" to check every step from 1.2 to -1.2 and back
 //              without saving stills
 //   mode       live (default) | reduced | flat (no wait for the 3D scene)
+//   dpr        device pixel ratio (default 2 on phone sizes, 1 otherwise)
 // Every position is stepped to its exact pose and checked: no piece may cut
 // into the other, leave the canvas, or cover text, a link or another row, and
 // the page may not scroll sideways. Exits 1 if any check fails.
 // Stepped frames show the design, not real-time smoothness.
-const [base = 'http://127.0.0.1:4441', out = 'artifacts/featured3d', size = '1440x900', positions = '0', theme = 'dark', prefix = '', mode = 'live'] =
+const [base = 'http://127.0.0.1:4442', out = 'artifacts/featured3d', size = '1440x900', positions = '0', theme = 'dark', prefix = '', mode = 'live', dpr = ''] =
   process.argv.slice(2);
 const [width, height] = size.split('x').map(Number);
 const mobile = width < 900;
@@ -29,7 +30,7 @@ const context = await browser.newContext({
   viewport: { width, height },
   isMobile: mobile,
   hasTouch: mobile,
-  deviceScaleFactor: mobile ? 2 : 1,
+  deviceScaleFactor: Number(dpr) || (mobile ? 2 : 1),
   reducedMotion: mode === 'reduced' ? 'reduce' : 'no-preference',
 });
 if (theme === 'light') await context.addInitScript(() => localStorage.setItem('theme', 'light'));
@@ -140,11 +141,15 @@ if (sweep) {
   for (const progress of [...down, ...down.slice().reverse()]) check(progress, await measure(progress));
   report.positions = [`sweep of ${steps * 2 + 2} positions`];
 } else {
+  // A position listed a second time is the page scrolled back to it: its
+  // still is saved as "...-back.png", to compare with the first.
+  const seen = new Set();
   for (const value of positions.split(',')) {
     const progress = Number(value);
     const measured = await measure(progress);
     check(progress, measured);
-    const name = `${prefix}${size}-${theme}-p${value}.png`;
+    const name = `${prefix}${size}-${theme}-p${value}${seen.has(value) ? '-back' : ''}.png`;
+    seen.add(value);
     await page.screenshot({ path: path.join(out, name) });
     report.positions.push({ progress, file: name, boxes: measured.boxes });
   }

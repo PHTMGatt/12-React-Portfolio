@@ -72,8 +72,16 @@ export default function Featured3D() {
   const [live, setLive] = useState(false);
   const stageRef = useRef(null);
   const canvasRef = useRef(null);
+  // After a failure the row goes back to its image. The room the display had
+  // around it is given up only if the row is still below the screen; once it
+  // is on the screen, or above it, the room stays so the page does not jump.
+  const [held, setHeld] = useState(false);
   const capable = mode === 'live' && !failed;
-  const onLost = useCallback(() => setFailed(true), []);
+  const onLost = useCallback(() => {
+    const stage = stageRef.current;
+    if (stage && stage.getBoundingClientRect().top < window.innerHeight) setHeld(true);
+    setFailed(true);
+  }, []);
 
   // A reduced-motion preference can change while the page is open.
   useEffect(() => {
@@ -100,7 +108,7 @@ export default function Featured3D() {
             else setLoaded({ scene, assets });
           })
           .catch(() => {
-            if (!cancelled) setFailed(true);
+            if (!cancelled) onLost();
           });
       },
       { rootMargin: '150% 0px' }
@@ -110,7 +118,7 @@ export default function Featured3D() {
       cancelled = true;
       observer.disconnect();
     };
-  }, [capable, loaded]);
+  }, [capable, loaded, onLost]);
 
   // Free the models when the page is left.
   useEffect(() => () => loaded?.scene.disposeAssets(loaded.assets), [loaded]);
@@ -263,7 +271,7 @@ export default function Featured3D() {
       {finale && (
         <div
           ref={stageRef}
-          className={`featured3d-stage${capable ? ' featured3d-stage--armed' : ''}${state === 'live' ? ' featured3d-stage--live' : ''}`}
+          className={`featured3d-stage${capable || held ? ' featured3d-stage--armed' : ''}${state === 'live' ? ' featured3d-stage--live' : ''}`}
         >
           <FeaturedStudy study={finale} index={featuredCaseStudies.length} />
           {capable && loaded && <canvas ref={canvasRef} className="featured3d__canvas" aria-hidden="true" />}
