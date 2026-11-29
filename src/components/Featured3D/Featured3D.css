@@ -1,292 +1,44 @@
-/* 3D featured-work stage (home page, behind VITE_FEATURED_3D). */
+/* 3D featured-work rows (home page, behind VITE_FEATURED_3D). The rows are
+   the normal FeaturedStudy rows; this only adds the canvas that draws their
+   images as panels, and room around the last row for the katana. */
 
-.featured3d__skip {
-  margin: -1rem 0 0;
-}
-
-/* The track is what the reader scrolls through; the stage stays pinned inside
-   it. It runs the full width of the screen, out of the page's column. */
-.featured3d {
-  --featured3d-bleed: 0px;
+.featured3d-root {
   position: relative;
-  margin-inline: calc(-1 * var(--featured3d-bleed));
-  height: calc(100vh - var(--nav-height) + var(--featured3d-travel));
-  height: calc(100svh - var(--nav-height) + var(--featured3d-travel));
 }
 
-.featured3d__sticky {
-  position: sticky;
-  top: var(--nav-height);
-  height: calc(100vh - var(--nav-height));
-  height: calc(100svh - var(--nav-height));
-  display: flex;
-  align-items: center;
-  overflow: clip;
-}
-
-/* The scene fills the stage and fades out at the top and bottom, so it has no
-   edge against the page. It never takes a touch or a click: scrolling over it
-   is the page's own scroll. */
-.featured3d__scene {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-}
-
+/* One canvas for every row. It sits in the page and scrolls with it; the
+   script moves it to wherever the screen is each time it draws. It never takes
+   a touch or a click: the image link under it still does. */
 .featured3d__canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
   display: block;
-  width: 100%;
-  height: 100%;
-  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 9%, #000 91%, transparent);
-  mask-image: linear-gradient(to bottom, transparent, #000 9%, #000 91%, transparent);
-}
-
-/* The held card is a link to its case study. */
-.featured3d__hit {
-  position: absolute;
-  pointer-events: auto;
-  border-radius: var(--radius-lg);
-}
-
-.featured3d__grid {
-  position: relative;
-  display: grid;
-  grid-template-columns: minmax(0, 1.18fr) minmax(0, 1fr);
   pointer-events: none;
 }
 
-.featured3d__copy {
-  grid-column: 2;
+/* Text and links are always above the canvas, so nothing drawn can cover
+   them. */
+.featured3d-root--live .featured-study__content {
   position: relative;
-  pointer-events: auto;
+  z-index: 2;
 }
 
-/* A soft pool of the page's own colour behind the text, so a far card
-   drifting behind it never costs contrast. */
-.featured3d__copy::before {
-  content: '';
-  position: absolute;
-  inset: -3rem -4rem;
-  z-index: -1;
-  background: radial-gradient(closest-side, var(--bg) 62%, transparent);
-  opacity: 0.9;
-  pointer-events: none;
-}
-
-.featured3d__picker ol {
-  list-style: none;
-  display: flex;
-  gap: 0.5rem;
-  margin: 0 0 1.25rem;
-  padding: 0;
-}
-
-.featured3d__picker button {
-  min-width: 44px;
-  min-height: 44px;
-  padding: 0 0.7rem;
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius-pill);
-  background: var(--surface-solid);
-  color: var(--text-muted);
-  font: inherit;
-  font-size: 0.85rem;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  cursor: pointer;
-  transition:
-    color var(--duration) var(--ease),
-    border-color var(--duration) var(--ease),
-    background-color var(--duration) var(--ease);
-}
-
-.featured3d__picker button:hover {
-  color: var(--text);
-  border-color: var(--accent-border);
-}
-
-.featured3d__picker button[aria-current] {
-  border-color: var(--accent);
-  background: var(--accent);
-  color: var(--accent-contrast);
-}
-
-/* All the projects' text shares one cell; only the current one shows. */
-.featured3d__panels {
-  display: grid;
-}
-
-.featured3d__panel {
-  grid-area: 1 / 1;
+/* The panel replaces the flat image; its frame stays as the place it lifts
+   out of, and where its shadow lands. */
+.featured3d-root--live .featured-study__media img {
   visibility: hidden;
-  opacity: 0;
-  transition:
-    opacity 0.25s var(--ease),
-    visibility 0s 0.25s;
 }
 
-.featured3d__panel[data-active] {
-  visibility: visible;
-  opacity: 1;
-  transition:
-    opacity 0.3s var(--ease) 0.1s,
-    visibility 0s;
+.featured3d-root--live .featured-study__media {
+  background: var(--surface-raised);
+  box-shadow: none;
 }
 
-.featured3d__copy .featured-study__stats > div {
-  background: var(--surface-solid);
-}
-
-/* Short landscape screens: the same side-by-side staging, with compact text. */
-@media (max-height: 500px) and (orientation: landscape) {
-  .featured3d__grid {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr);
-  }
-
-  .featured3d__picker ol {
-    margin-bottom: 0.3rem;
-  }
-
-  .featured3d__picker button {
-    min-height: 32px;
-  }
-
-  .featured3d__copy .chip-list,
-  .featured3d__copy .eyebrow {
-    display: none;
-  }
-
-  .featured3d__copy .featured-study__title {
-    font-size: 1.25rem;
-  }
-
-  .featured3d__copy .featured-study__tagline {
-    margin-top: 0.25rem;
-    font-size: 0.82rem;
-    line-height: 1.4;
-  }
-
-  .featured3d__copy .featured-study__role {
-    margin-top: 0.4rem;
-    font-size: 0.76rem;
-    line-height: 1.35;
-  }
-
-  .featured3d__copy .featured-study__stats {
-    gap: 0.4rem;
-    margin: 0.5rem 0;
-  }
-
-  .featured3d__copy .featured-study__stats > div {
-    padding: 0.35rem 0.5rem;
-  }
-
-  .featured3d__copy .featured-study__stats dt {
-    font-size: 0.95rem;
-  }
-
-  .featured3d__copy .featured-study__stats dd {
-    font-size: 0.68rem;
-    line-height: 1.3;
-  }
-
-  .featured3d__copy .featured-study__actions {
-    gap: 0.4rem;
-    margin-top: 0.5rem;
-  }
-
-  .featured3d__copy .featured-study__actions .btn {
-    min-height: 36px;
-    padding-block: 0.3rem;
-    font-size: 0.82rem;
-  }
-}
-
-/* Phones: the cards and the katana take the top of the screen, the text the
-   rest. */
-@media (max-width: 760px) and (min-height: 501px) {
-  .featured3d__sticky {
-    align-items: flex-end;
-  }
-
-  .featured3d__grid {
-    grid-template-columns: 1fr;
-    padding-bottom: 0.75rem;
-  }
-
-  .featured3d__copy {
-    grid-column: 1;
-  }
-
-  .featured3d__copy::before {
-    inset: -1.5rem -1rem -1rem;
-    background: linear-gradient(to bottom, transparent, var(--bg) 2.5rem);
-    opacity: 0.94;
-  }
-
-  .featured3d__picker ol {
-    margin-bottom: 0.5rem;
-  }
-
-  .featured3d__picker button {
-    min-height: 40px;
-  }
-
-  .featured3d__copy .chip-list {
-    display: none;
-  }
-
-  .featured3d__copy .featured-study__title {
-    font-size: 1.45rem;
-  }
-
-  .featured3d__copy .featured-study__tagline {
-    margin-top: 0.35rem;
-    font-size: 0.92rem;
-    line-height: 1.45;
-  }
-
-  .featured3d__copy .featured-study__role {
-    margin-top: 0.55rem;
-    font-size: 0.82rem;
-    line-height: 1.4;
-  }
-
-  .featured3d__copy .featured-study__stats {
-    grid-template-columns: 1fr;
-    gap: 0.3rem;
-    margin: 0.65rem 0;
-  }
-
-  .featured3d__copy .featured-study__stats > div {
-    display: flex;
-    align-items: baseline;
-    gap: 0.6rem;
-    padding: 0.35rem 0.6rem;
-  }
-
-  .featured3d__copy .featured-study__stats dt {
-    min-width: 3.4rem;
-    font-size: 0.95rem;
-  }
-
-  .featured3d__copy .featured-study__stats dd {
-    margin: 0;
-    font-size: 0.76rem;
-    line-height: 1.3;
-  }
-
-  .featured3d__copy .featured-study__actions {
-    flex-wrap: nowrap;
-    gap: 0.4rem;
-    margin-top: 0.6rem;
-  }
-
-  .featured3d__copy .featured-study__actions .btn {
-    flex: 1 1 auto;
-    min-height: 44px;
-    padding-inline: 0.6rem;
-    font-size: 0.82rem;
-    white-space: nowrap;
-  }
+/* The katana comes out past the last row's image: give it room above and
+   below, clear of the rows around it. */
+.featured3d-root--live .featured-study:last-of-type {
+  margin-top: clamp(7rem, 15vw, 12rem);
+  margin-bottom: clamp(3rem, 8vw, 6rem);
 }
