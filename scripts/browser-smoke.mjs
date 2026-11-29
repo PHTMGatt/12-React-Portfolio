@@ -43,6 +43,15 @@ try {
       });
       await context.addInitScript((value) => localStorage.setItem('theme', value), theme);
       await context.route('https://api.emailjs.com/**', (route) => route.fulfill({ status: 200, body: 'OK' }));
+      let quoteRequests = 0;
+      await context.route('https://the-one-api.dev/**', (route) => {
+        quoteRequests += 1;
+        return route.fulfill({
+          status: 200,
+          headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': 'authorization' },
+          json: { docs: [{ dialog: `Test quote ${quoteRequests}` }] },
+        });
+      });
       const page = await context.newPage();
       const errors = [];
       page.on('pageerror', (error) => errors.push(error.message));
@@ -168,11 +177,25 @@ try {
       await page.getByRole('button', { name: 'Send another message' }).click();
       await page.waitForFunction(() => document.activeElement?.id === 'name');
 
-      // Footer quote rotates offline.
-      const quote = page.locator('.footer-quote__text');
-      const before = await quote.textContent();
-      await page.getByRole('button', { name: 'Another quote' }).click();
-      await page.waitForFunction((old) => document.querySelector('.footer-quote__text')?.textContent !== old, before);
+      // Footer quotes come only from The One API (mocked above). A build without
+      // a key leaves the quote box out and never calls the API.
+      const quoteBox = page.locator('.footer-quote');
+      if (await quoteBox.count()) {
+        const quote = page.locator('blockquote.footer-quote__text.quote-in');
+        await quoteBox.scrollIntoViewIfNeeded();
+        await quote.filter({ hasText: /Test quote \d+/ }).waitFor();
+        const before = await quote.textContent();
+        await page.getByRole('button', { name: 'Another quote' }).click();
+        await page.waitForFunction(
+          (old) => {
+            const el = document.querySelector('blockquote.footer-quote__text.quote-in');
+            return el && el.textContent !== old && /Test quote \d+/.test(el.textContent);
+          },
+          before,
+        );
+      } else {
+        assert.equal(quoteRequests, 0, 'no quote requests without a key');
+      }
 
       if (viewport.name === 'desktop' && theme === 'dark') {
         await page.goto(`${base}/resume`);

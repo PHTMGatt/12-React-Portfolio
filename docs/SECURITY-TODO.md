@@ -29,7 +29,9 @@
 
 ## Update 2026-11-22: live quotes are back, with a new key (owner decision)
 
-The owner wants real quotes from The One API in the footer again. `HobbitQuoteGenerator.jsx` now asks `https://the-one-api.dev/v2/quote` for a random quote when **`VITE_ONE_API_KEY`** is set at build time (Render environment variable). With no key, or on any failure, it shows the built-in quotes, so the footer never breaks.
+The owner wants real quotes from The One API in the footer again. `HobbitQuoteGenerator.jsx` now asks `https://the-one-api.dev/v2/quote` for a random quote when **`VITE_ONE_API_KEY`** is set at build time (Render environment variable). It first fell back to built-in quotes.
+
+**Update 2026-11-29 (owner decision):** quotes come only from the API, and the built-in list is gone. A build with no key leaves the quote box out. A failed request shows a message and a "Try again" button. The owner accepts that visitors can read this key, because it is only used for quotes. The key still isn't committed, and the old key still needs to be confirmed as revoked (checklist item 1).
 
 - **No key is committed.** The value lives only in Render's environment (and an untracked local `.env` for development; `.env` files are git-ignored). The variable is documented in the README.
 - **Public by nature.** A `VITE_` value is inlined into the JavaScript bundle, so anyone can read it from the live site. Use a free, read-only key from a fresh signup, never the old exposed one, and rotate it if it is abused.

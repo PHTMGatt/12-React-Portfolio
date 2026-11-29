@@ -1,69 +1,77 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Dices } from '../Icon/icons';
 import { fetchOneApiQuote } from '../../utils/oneApiQuote';
 import './QuoteAnimations.css';
 
-// A small Middle-earth easter egg. "Another quote" asks The One API for a random
-// quote when a build-time key is set (VITE_ONE_API_KEY). The built-in list below
-// is what shows first and what the footer falls back to on any failure or when
-// there is no key, so it never breaks and never needs the network to render.
-const quotes = [
-  'Not all those who wander are lost.',
-  'Even the smallest person can change the course of the future.',
-  'All we have to decide is what to do with the time that is given us.',
-  'There is some good in this world, and it’s worth fighting for.',
-  'The road goes ever on and on.',
-];
-
+// A small Middle-earth easter egg. Every quote comes from The One API; none are
+// stored in the site. The first one loads as the footer comes near the screen,
+// so visitors who never scroll that far make no request. If a request fails, the
+// footer says so and offers another try. A build without a key
+// (VITE_ONE_API_KEY) cannot load any quotes, so it leaves this out.
 const apiKey = import.meta.env.VITE_ONE_API_KEY;
 
-// A bounded pick that always moves to a different quote and cannot loop forever.
-const nextIndex = (current) => (current + 1 + Math.floor(Math.random() * (quotes.length - 1))) % quotes.length;
-
-const HobbitQuoteGenerator = () => {
-  const [text, setText] = useState(quotes[0]);
-  const [visible, setVisible] = useState(true);
-  const index = useRef(0);
+const LiveQuote = () => {
+  const [text, setText] = useState('');
+  const [status, setStatus] = useState('loading'); // loading | ready | failed
   const busy = useRef(false);
-  const mounted = useRef(true);
+  const mounted = useRef(false);
+  const rootRef = useRef(null);
 
-  useEffect(() => {
-    mounted.current = true;
-    return () => {
-      mounted.current = false;
-    };
-  }, []);
-
-  const nextQuote = async () => {
+  const loadQuote = useCallback(async () => {
     if (busy.current) return;
     busy.current = true;
-    setVisible(false);
-    const [fetched] = await Promise.all([
+    setStatus('loading');
+    const [quote] = await Promise.all([
       fetchOneApiQuote({ key: apiKey }),
       new Promise((resolve) => setTimeout(resolve, 200)),
     ]);
     busy.current = false;
     if (!mounted.current) return;
-    if (fetched) {
-      setText(fetched);
+    if (quote) setText(quote);
+    setStatus(quote ? 'ready' : 'failed');
+  }, []);
+
+  useEffect(() => {
+    mounted.current = true;
+    let observer;
+    if ('IntersectionObserver' in window) {
+      observer = new IntersectionObserver(
+        (entries) => {
+          if (!entries.some((entry) => entry.isIntersecting)) return;
+          observer.disconnect();
+          loadQuote();
+        },
+        { rootMargin: '300px' },
+      );
+      observer.observe(rootRef.current);
     } else {
-      index.current = nextIndex(index.current);
-      setText(quotes[index.current]);
+      loadQuote();
     }
-    setVisible(true);
-  };
+    return () => {
+      mounted.current = false;
+      observer?.disconnect();
+    };
+  }, [loadQuote]);
 
   return (
-    <figure className="footer-quote">
-      <blockquote className={`footer-quote__text ${visible ? 'quote-in' : 'quote-out'}`} aria-live="polite">
-        “{text}”
-      </blockquote>
-      <button type="button" className="footer-quote__button" onClick={nextQuote}>
+    <figure className="footer-quote" ref={rootRef}>
+      <div aria-live="polite">
+        {status === 'failed' ? (
+          <p className="footer-quote__text">Couldn’t load a quote.</p>
+        ) : (
+          <blockquote className={`footer-quote__text ${status === 'ready' ? 'quote-in' : 'quote-out'}`}>
+            {text && `“${text}”`}
+          </blockquote>
+        )}
+      </div>
+      <button type="button" className="footer-quote__button" onClick={loadQuote}>
         <Dices size={16} aria-hidden="true" />
-        Another quote
+        {status === 'failed' ? 'Try again' : 'Another quote'}
       </button>
     </figure>
   );
 };
+
+const HobbitQuoteGenerator = () => (apiKey ? <LiveQuote /> : null);
 
 export default HobbitQuoteGenerator;

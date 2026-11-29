@@ -6,7 +6,7 @@ import { securityHeaders } from './security-headers.mjs';
 
 const ok = (body) => async () => ({ ok: true, json: async () => body });
 
-test('without a key it makes no request and returns null (built-in quotes are used)', async () => {
+test('without a key it makes no request and returns null', async () => {
   let calls = 0;
   const fetchImpl = async () => { calls += 1; return { ok: true, json: async () => ({}) }; };
   assert.equal(await fetchOneApiQuote({ key: '', fetchImpl }), null);
@@ -43,11 +43,11 @@ test('a hung request times out and falls back', async () => {
   assert.equal(await fetchOneApiQuote({ key: 'test-key', fetchImpl, timeoutMs: 20 }), null);
 });
 
-test('the CSP lets the browser reach The One API, and the footer keeps its built-in quotes', async () => {
+test('the CSP lets the browser reach The One API, and the footer has no stored quotes or key', async () => {
   const connect = securityHeaders['Content-Security-Policy'].split('; ').find((d) => d.startsWith('connect-src'));
   assert.ok(connect.includes('https://the-one-api.dev'), connect);
   const footer = await readFile('src/components/Footer/HobbitQuoteGenerator.jsx', 'utf8');
   assert.match(footer, /import\.meta\.env\.VITE_ONE_API_KEY/);
-  assert.match(footer, /Not all those who wander are lost/);
+  assert.doesNotMatch(footer, /const quotes\b|Not all those who wander/, 'quotes come only from the API');
   assert.doesNotMatch(footer, /Bearer\s+[A-Za-z0-9_-]{12,}/, 'no key literal in the source');
 });

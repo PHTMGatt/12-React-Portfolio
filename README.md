@@ -62,7 +62,7 @@ npm run dev        # http://localhost:5173
 
 No environment variables are required. The contact form sends through the EmailJS service configured in `src/utils/Email.js`.
 
-**Optional: live footer quotes.** The footer's "Another quote" button asks [The One API](https://the-one-api.dev) for a random quote when `VITE_ONE_API_KEY` is set at build time (on Render: an environment variable; locally: an untracked `.env` file containing `VITE_ONE_API_KEY=your-key`). With no key, or if the request fails for any reason, it shows built-in quotes, so the footer always works. The value is inlined into the public bundle by nature, so use a free read-only key and rotate it if it is abused. Never commit a key. See [docs/SECURITY-TODO.md](docs/SECURITY-TODO.md).
+**Optional: live footer quotes.** Every footer quote comes from [The One API](https://the-one-api.dev); none are stored in the site. It needs `VITE_ONE_API_KEY` set at build time (on Render: an environment variable; locally: an untracked `.env` file containing `VITE_ONE_API_KEY=your-key`). Without a key, the quote box is left out. If a request fails, the footer says so and shows a "Try again" button. The value is inlined into the public bundle by nature, so use a free read-only key and rotate it if it is abused. Never commit a key. See [docs/SECURITY-TODO.md](docs/SECURITY-TODO.md).
 
 ## Test and build
 

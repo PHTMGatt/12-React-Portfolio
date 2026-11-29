@@ -2,7 +2,7 @@
 // VITE_ONE_API_KEY at build time, so it is public in the bundle by nature: use
 // a free, read-only key and rotate it if it is abused. Never throws: it returns
 // null on a missing key, a network or HTTP error, a timeout or an odd response,
-// and the caller falls back to the built-in quotes.
+// and the caller says the quote could not be loaded.
 export const ONE_API_QUOTE_URL = 'https://the-one-api.dev/v2/quote';
 
 // The API holds about 2,300 quotes; staying under that keeps the offset valid.
