@@ -3,6 +3,8 @@ import FeaturedStudy from '../FeaturedStudy/FeaturedStudy';
 import { caseStudies, featuredCaseStudies } from '../../data/caseStudies';
 import { chooseMode } from '../Scroll3D/scroll3d.js';
 import { HEADER, armourLayout, armourPose, rowProgress } from './featured3d.js';
+import FeaturedRow from './FeaturedRow.jsx';
+import { ROWS } from './rows.js';
 import './Featured3D.css';
 
 // VITE_FEATURED_3D=true: the home page's featured rows are the normal rows,
@@ -10,6 +12,8 @@ import './Featured3D.css';
 // Ivory Dragon helmet and the Ivory Scale Cuirass stand free of the page: they
 // start apart and turned away, and come together into one armour display as
 // the row scrolls in. vite.config.js points the `featured3d-entry` alias here.
+// A row listed in rows.js also has its screenshot come apart in depth as it
+// scrolls in (FeaturedRow.jsx); it is otherwise the same row.
 //
 // The row's normal image stays in place while the models load, and for anyone
 // who prefers reduced motion, saves data, has no WebGL or a low-power device,
@@ -265,9 +269,13 @@ export default function Featured3D() {
 
   return (
     <div className="featured3d-root" data-featured3d-state={state} data-featured3d-reason={failed ? 'scene-failed' : reason}>
-      {featuredCaseStudies.map((study, index) => (
-        <FeaturedStudy key={study.slug} study={study} index={index} />
-      ))}
+      {featuredCaseStudies.map((study, index) =>
+        ROWS[study.slug] ? (
+          <FeaturedRow key={study.slug} study={study} index={index} row={ROWS[study.slug]} />
+        ) : (
+          <FeaturedStudy key={study.slug} study={study} index={index} />
+        )
+      )}
       {finale && (
         <div
           ref={stageRef}
