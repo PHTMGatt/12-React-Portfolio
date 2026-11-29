@@ -8,14 +8,14 @@ import assetCachePlugin from './scripts/asset-cache-plugin.mjs'
 // VITE_SCROLL_3D=true. The alias picks the module at resolve time, so with the
 // flag off nothing from src/components/Scroll3D/ (three.js, the model, the
 // still image) is resolved or emitted; scripts/scroll3d-flag-check.mjs proves it.
-const flag = (mode, name) => loadEnv(mode, fileURLToPath(new URL('.', import.meta.url)), 'VITE_')[name] === 'true'
-// The 3D featured-work stage (VITE_FEATURED_3D=true) works the same way. It
-// brings the katana with it, so a build with both flags leaves the separate
+const env = (mode) => loadEnv(mode, fileURLToPath(new URL('.', import.meta.url)), 'VITE_')
+// The 3D featured-work rows (VITE_FEATURED_3D=true) work the same way. They It
+// bring the katana with them, so a build with both flags leaves the separate
 // scroll-3D section out: one katana moment per page.
-const featured3dOn = (mode) => flag(mode, 'VITE_FEATURED_3D')
+const featured3dOn = (mode) => env(mode).VITE_FEATURED_3D === 'true'
 const featured3dEntry = (on) =>
   fileURLToPath(new URL(`./src/components/Featured3D/${on ? 'entry.jsx' : 'entry-off.js'}`, import.meta.url))
-const scroll3dOn = (mode) => flag(mode, 'VITE_SCROLL_3D') && !featured3dOn(mode)
+const scroll3dOn = (mode) => env(mode).VITE_SCROLL_3D === 'true' && !featured3dOn(mode)
 const scroll3dEntry = (on) =>
   fileURLToPath(new URL(`./src/components/Scroll3D/${on ? 'entry.jsx' : 'entry-off.js'}`, import.meta.url))
 
