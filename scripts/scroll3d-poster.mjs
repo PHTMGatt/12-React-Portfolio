@@ -26,11 +26,14 @@ try {
   // Clear every background and hide the old poster, so only the model is
   // captured (bypassCSP above lets this one-off style tag in).
   await page.addStyleTag({
-    content: '*, *::before, *::after { background: transparent !important; } .scroll3d__poster, figcaption { visibility: hidden !important; }',
+    content:
+      '*, *::before, *::after { background: transparent !important; } .scroll3d__poster, .scroll3d__rail, figcaption { visibility: hidden !important; }',
   });
   await page.waitForTimeout(800);
   const png = await page.locator('.scroll3d__canvas').screenshot({ omitBackground: true });
-  const info = await sharp(png).resize(960, 720, { fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 } }).webp({ quality: 82, alphaQuality: 90 }).toFile(out.pathname.replace(/^\/([A-Z]:)/, '$1'));
+  // Keep the stage's own shape. The <img> in Scroll3DSection.jsx carries these
+  // dimensions; scripts/scroll3d.test.mjs fails if the two drift apart.
+  const info = await sharp(png).resize({ width: 960 }).webp({ quality: 82, alphaQuality: 90 }).toFile(out.pathname.replace(/^\/([A-Z]:)/, '$1'));
   console.log(`Poster written: ${info.width}x${info.height}, ${(info.size / 1000).toFixed(1)} kB`);
 } finally {
   await browser.close();

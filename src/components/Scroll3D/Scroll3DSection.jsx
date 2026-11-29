@@ -6,7 +6,8 @@ import { activeBeat, chooseMode, sectionProgress } from './scroll3d.js';
 import './Scroll3DSection.css';
 
 // Scroll-driven 3D prototype (home page, behind VITE_SCROLL_3D). The Ivory
-// Katana turns as the reader scrolls through a pinned stage. Visitors who
+// Katana moves through three shots, one per note, as the reader scrolls
+// through a pinned stage (the shots are in scroll3d.js). Visitors who
 // prefer reduced motion, have no WebGL, save data or run a low-power device
 // get the same section with a still image instead, and nothing from three.js
 // is downloaded for them.
@@ -172,12 +173,13 @@ const Scroll3DSection = () => {
                 className="scroll3d__poster"
                 src={poster}
                 width="960"
-                height="720"
+                height="902"
                 alt="Ivory Katana 3D model: an ivory-wrapped katana with a bronze guard"
                 loading="lazy"
                 decoding="async"
               />
               {live && <canvas ref={canvasRef} className="scroll3d__canvas" aria-hidden="true" />}
+              {live && <span className="scroll3d__rail" aria-hidden="true" />}
               <figcaption>Made by Bryen with Meshy AI (v2 remaster).</figcaption>
             </figure>
           </div>
@@ -186,7 +188,7 @@ const Scroll3DSection = () => {
 
       {showcase && (
         <div className="container scroll3d__card">
-          <ProjectCard project={showcase} />
+          <ProjectCard project={showcase} imageSizes="(max-width: 760px) calc(100vw - 2rem), min(700px, 56vw)" />
         </div>
       )}
     </section>

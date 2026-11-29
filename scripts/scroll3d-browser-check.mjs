@@ -55,15 +55,16 @@ const reach = async (page) => {
   await page.locator('[data-scroll3d-state]').waitFor({ state: 'attached', timeout: 10000 });
 };
 
-// Bright pixels in a screenshot of the canvas (dark theme): proves the model
-// was drawn, a hash of them shows whether the pose changed, and any on the left
-// or right edge mean the model is cut off. The caption sits over the canvas,
-// so hide it for the shot or its text would count as the model.
+// Bright pixels in a screenshot of the canvas (the stage behind it is dark in
+// both themes): proves the model was drawn, a hash of them shows whether the
+// pose changed, and any on an edge mean the model runs off the stage. The
+// progress rail sits over the canvas, so hide it (and the caption) for the shot
+// or it would count as the model.
 const canvasSignature = async (page) => {
-  const caption = page.locator('.scroll3d__stage figcaption');
-  await caption.evaluate((node) => { node.style.visibility = 'hidden'; });
+  const overlays = page.locator('.scroll3d__stage figcaption, .scroll3d__rail');
+  await overlays.evaluateAll((nodes) => nodes.forEach((node) => { node.style.visibility = 'hidden'; }));
   const png = await page.locator('.scroll3d__canvas').screenshot();
-  await caption.evaluate((node) => { node.style.visibility = ''; });
+  await overlays.evaluateAll((nodes) => nodes.forEach((node) => { node.style.visibility = ''; }));
   const { data, info } = await sharp(png).removeAlpha().raw().toBuffer({ resolveWithObject: true });
   let painted = 0;
   let sum = 0;
@@ -73,8 +74,10 @@ const canvasSignature = async (page) => {
     if (light > 90) {
       painted += 1;
       sum = (sum * 31 + i) % 1000000007;
-      const x = (i / info.channels) % info.width;
-      if (x < 3 || x >= info.width - 3) edge += 1;
+      const pixel = i / info.channels;
+      const x = pixel % info.width;
+      const y = Math.floor(pixel / info.width);
+      if (x < 3 || x >= info.width - 3 || y < 3 || y >= info.height - 3) edge += 1;
     }
   }
   return { painted, sum, edge };
@@ -88,8 +91,11 @@ const scrollToProgress = async (page, progress) => {
     const travel = track.offsetHeight - (innerHeight - nav);
     scrollTo(0, top - nav + travel * p);
   }, progress);
-  await page.waitForTimeout(900);
+  // The model eases toward the scroll position; give it time to arrive.
+  await page.waitForTimeout(1400);
 };
+
+const activeBeat = (page) => page.locator('.scroll3d__beat[data-active] h3').textContent();
 
 try {
   for (const viewport of viewports) {
@@ -109,30 +115,58 @@ try {
     const start = await canvasSignature(page);
     assert(start.painted > 100, `${viewport.name}: canvas drew the model (${start.painted} painted px)`);
 
-    for (const progress of [0, 0.25, 0.5, 0.75, 0.98]) {
+    // One shot per beat: the whole katana, a close-up of the guard that runs
+    // off the stage on purpose, then the whole katana again.
+    assert.equal(start.edge, 0, `${viewport.name}: the opening shot keeps the whole katana on the stage (${start.edge} px on the edge)`);
+    assert.equal(await activeBeat(page), 'Made with Meshy AI', `${viewport.name}: first beat active at the start`);
+
+    for (const progress of [0.25, 0.75]) {
       await scrollToProgress(page, progress);
-      const { painted, edge } = await canvasSignature(page);
+      const { painted } = await canvasSignature(page);
       assert(painted > 100, `${viewport.name}: model visible at ${progress} (${painted} px)`);
-      assert.equal(edge, 0, `${viewport.name}: model cut off at the canvas edge at progress ${progress} (${edge} px)`);
-      if (progress === 0.5) await page.screenshot({ path: `artifacts/scroll3d/live-${viewport.name}-mid.png` });
     }
+
+    await scrollToProgress(page, 0.5);
+    const middle = await canvasSignature(page);
+    assert(middle.painted > start.painted * 2, `${viewport.name}: the second beat is a close-up (${middle.painted} px against ${start.painted})`);
+    assert(middle.edge > 0, `${viewport.name}: the close-up fills the stage`);
+    assert.equal(await activeBeat(page), 'Cut down for the web', `${viewport.name}: second beat active in the middle`);
+    await page.screenshot({ path: `artifacts/scroll3d/live-${viewport.name}-mid.png` });
+
     await scrollToProgress(page, 0.98);
     const end = await canvasSignature(page);
     assert.notEqual(end.sum, start.sum, `${viewport.name}: the model turns with scroll`);
-    assert.equal(
-      await page.locator('.scroll3d__beat[data-active] h3').textContent(),
-      'Shown in the showcase',
-      `${viewport.name}: last beat active at the end`
-    );
+    assert.equal(end.edge, 0, `${viewport.name}: the final shot keeps the whole katana on the stage (${end.edge} px on the edge)`);
+    assert(end.painted > start.painted, `${viewport.name}: the final shot is the largest full view (${end.painted} px against ${start.painted})`);
+    assert.equal(await activeBeat(page), 'Shown in the showcase', `${viewport.name}: last beat active at the end`);
     await page.screenshot({ path: `artifacts/scroll3d/live-${viewport.name}-end.png` });
 
     // The sticky stage must stay inside the viewport while pinned.
     const stage = await page.locator('.scroll3d__stage').boundingBox();
     assert(stage.y >= 0 && stage.y + stage.height <= viewport.height + 1, `${viewport.name}: stage fits the viewport`);
     assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), `${viewport.name}: no sideways scroll`);
+
+    // Scrolling back up retraces the same path: the opening frame returns exactly.
+    await scrollToProgress(page, 0);
+    const back = await canvasSignature(page);
+    assert.deepEqual(back, start, `${viewport.name}: scrolling back up returns to the opening shot`);
+    assert.equal(await activeBeat(page), 'Made with Meshy AI', `${viewport.name}: first beat active again after scrolling back`);
+
+    // The pinned stage must not trap the keyboard: the card's link takes focus
+    // and the page brings it into view.
     await page.locator('.scroll3d__card .project-card').scrollIntoViewIfNeeded();
     await page.waitForTimeout(400);
     await page.screenshot({ path: `artifacts/scroll3d/live-${viewport.name}-card.png` });
+    await scrollToProgress(page, 0.5);
+    const link = page.locator('.scroll3d__card .project-card a').first();
+    await link.focus();
+    await page.waitForTimeout(400);
+    const linkBox = await link.boundingBox();
+    assert(
+      await link.evaluate((node) => node === document.activeElement),
+      `${viewport.name}: the showcase card's link takes keyboard focus`
+    );
+    assert(linkBox.y >= 0 && linkBox.y + linkBox.height <= viewport.height, `${viewport.name}: the focused link is scrolled into view`);
     assert.deepEqual(errors, [], `${viewport.name}: no console errors`);
     await context.close();
   }
