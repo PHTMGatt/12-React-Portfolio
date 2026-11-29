@@ -7,7 +7,7 @@ import reactRefresh from 'eslint-plugin-react-refresh'
 export default [
   // .claude holds local agent worktrees (full repo copies with their own
   // builds) and .playwright-mcp holds browser-tool output; neither is source.
-  { ignores: ['dist', 'dist-3d', 'artifacts', 'scripts', '.claude', '.playwright-mcp'] },
+  { ignores: ['dist', 'dist-3d', 'dist-featured3d', 'artifacts', 'scripts', '.claude', '.playwright-mcp'] },
   {
     files: ['**/*.{js,jsx}'],
     languageOptions: {

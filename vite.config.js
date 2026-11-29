@@ -9,7 +9,7 @@ import assetCachePlugin from './scripts/asset-cache-plugin.mjs'
 // flag off nothing from src/components/Scroll3D/ (three.js, the model, the
 // still image) is resolved or emitted; scripts/scroll3d-flag-check.mjs proves it.
 const env = (mode) => loadEnv(mode, fileURLToPath(new URL('.', import.meta.url)), 'VITE_')
-// The 3D featured-work rows (VITE_FEATURED_3D=true) work the same way. They It
+// The 3D featured-work rows (VITE_FEATURED_3D=true) work the same way. They
 // bring the katana with them, so a build with both flags leaves the separate
 // scroll-3D section out: one katana moment per page.
 const featured3dOn = (mode) => env(mode).VITE_FEATURED_3D === 'true'

@@ -23,9 +23,9 @@ test('featured 3D: an image is flat and at full strength while centred', () => {
   for (const variant of VARIANTS) {
     for (const progress of [-FLAT_ZONE, 0, FLAT_ZONE]) {
       const pose = cardPose(progress, variant);
-      assert.equal(pose.yaw, 0);
-      assert.equal(pose.pitch, 0);
-      assert.equal(pose.roll, 0);
+      assert.equal(Math.abs(pose.yaw), 0);
+      assert.equal(Math.abs(pose.pitch), 0);
+      assert.equal(Math.abs(pose.roll), 0);
       assert.equal(pose.rest, 1);
       assert.ok(pose.lift > 0 && pose.lift < 0.05);
     }

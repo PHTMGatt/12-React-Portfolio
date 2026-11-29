@@ -37,7 +37,8 @@ page.on('console', (message) => {
 });
 await page.goto(`${base}/`);
 await page.locator('h1').first().waitFor();
-await page.addStyleTag({ content: 'html { scroll-behavior: auto !important; }' });
+// Set through the style object: the built site's CSP blocks injected <style>.
+await page.evaluate(() => document.documentElement.style.setProperty('scroll-behavior', 'auto', 'important'));
 await page.locator('.featured-study').first().scrollIntoViewIfNeeded();
 if (mode === 'live') await page.locator('[data-featured3d-state="live"]').waitFor({ timeout: 60000 });
 else await page.waitForTimeout(1500);
