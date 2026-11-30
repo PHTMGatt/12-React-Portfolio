@@ -9,6 +9,9 @@ import headshot from '../../assets/photos/generated/bryen-headshot.webp.js';
 // Scroll-driven 3D prototype: null unless the build sets VITE_SCROLL_3D=true
 // (see the scroll3d-entry alias in vite.config.js).
 import Scroll3D from 'scroll3d-entry';
+// 3D featured-work stage: null unless the build sets VITE_FEATURED_3D=true
+// (see the featured3d-entry alias in vite.config.js).
+import Featured3D from 'featured3d-entry';
 import './About.css';
 
 const capabilities = [
@@ -134,11 +137,13 @@ const About = () => {
           </p>
         </div>
 
-        {featuredCaseStudies.map((study, index) => (
-          <FeaturedStudy key={study.slug} study={study} index={index} />
-        ))}
+        {import.meta.env.VITE_FEATURED_3D === 'true' ? (
+          <Featured3D />
+        ) : (
+          featuredCaseStudies.map((study, index) => <FeaturedStudy key={study.slug} study={study} index={index} />)
+        )}
 
-        <div className="home__more">
+        <div className="home__more" id={import.meta.env.VITE_FEATURED_3D === 'true' ? 'all-projects' : undefined}>
           <Link to="/work" className="btn btn-secondary">
             Browse all projects
             <ArrowRight size={18} aria-hidden="true" />
@@ -146,6 +151,7 @@ const About = () => {
         </div>
       </section>
 
+      {/* vite.config.js turns VITE_SCROLL_3D off when the 3D featured stage is on. */}
       {import.meta.env.VITE_SCROLL_3D === 'true' && <Scroll3D />}
 
       {/* Capabilities */}

@@ -34,3 +34,6 @@ src/assets/photos/generated/
 
 # Flagged scroll-3D review build (VITE_SCROLL_3D=true)
 dist-3d
+
+# Flagged 3D featured-work review build (VITE_FEATURED_3D=true)
+dist-featured3d

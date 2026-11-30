@@ -1,0 +1,168 @@
+/* The armour display on the last featured row (home page, behind
+   VITE_FEATURED_3D). The rows above it are the normal FeaturedStudy rows. The
+   last one is wrapped in a stage: the row, the room the display needs above
+   and below it, and the canvas the display is drawn on. */
+
+.featured3d-stage {
+  position: relative;
+  /* The same space as between any two rows. */
+  margin-top: clamp(3.5rem, 8vw, 6rem);
+}
+
+/* Room for a display taller than the row. Only for visitors who get the live
+   display, and from the first paint, so nothing moves when it arrives. */
+.featured3d-stage--armed {
+  padding-block: clamp(4rem, calc(40vh - 12rem), 16rem);
+}
+
+/* The canvas sits in the page and scrolls with it; the script only sizes it.
+   It never takes a touch or a click: the image link under it still does. */
+.featured3d__canvas {
+  position: absolute;
+  z-index: 1;
+  display: block;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.5s var(--ease);
+}
+
+.featured3d-stage--live .featured3d__canvas {
+  opacity: 1;
+}
+
+/* Text and links are always above the canvas, and the canvas stops short of
+   them, so nothing drawn can cover them. */
+.featured3d-stage--armed .featured-study__content {
+  position: relative;
+  z-index: 2;
+}
+
+/* The display takes the image's place: the image and its frame fade out as
+   the display fades in, and keep their space. */
+.featured3d-stage .featured-study__media {
+  transition:
+    border-color 0.5s var(--ease),
+    background-color 0.5s var(--ease),
+    box-shadow 0.5s var(--ease);
+}
+
+.featured3d-stage .featured-study__media img {
+  transition:
+    opacity 0.5s var(--ease),
+    transform 0.6s var(--ease);
+}
+
+.featured3d-stage--live .featured-study__media {
+  border-color: transparent;
+  background-color: transparent;
+  box-shadow: none;
+}
+
+.featured3d-stage--live .featured-study__media img {
+  opacity: 0;
+}
+
+/* The rows above the armour: the screenshot comes apart in depth as the row
+   scrolls in (FeaturedRow.jsx). The shot wraps the row's normal image link
+   and takes its place in the row's grid; the layers lie exactly over the
+   image, inside its 1px border, and are hidden whenever the pieces are down. */
+.featured3d-shot {
+  position: relative;
+  min-width: 0;
+}
+
+.featured-study--flip > .featured3d-shot {
+  order: 2;
+}
+
+.featured3d-layers {
+  position: absolute;
+  inset: 1px;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.featured3d-shot[data-lifted] .featured3d-layers {
+  visibility: visible;
+}
+
+/* What stays in the picture under a lifted piece: clipped to the image. */
+.featured3d-ground {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: calc(var(--radius-lg) - 1px);
+}
+
+.featured3d-space,
+.featured3d-piece {
+  position: absolute;
+  transform-style: preserve-3d;
+}
+
+.featured3d-space {
+  inset: 0;
+}
+
+.featured3d-shot[data-lifted] .featured3d-piece {
+  will-change: transform;
+}
+
+.featured3d-face {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+/* A piece's copy of the image is the whole image at the image's own size,
+   shifted so the piece's part of it shows: the same pixels as underneath. */
+.featured3d-face > img {
+  position: absolute;
+  top: calc(var(--t) * -1);
+  left: calc(var(--l) * -1);
+  width: var(--w);
+  max-width: none;
+  height: var(--h);
+  object-fit: cover;
+  object-position: top center;
+}
+
+.featured3d-plate,
+.featured3d-shade {
+  position: absolute;
+  opacity: 0;
+}
+
+.featured3d-plate {
+  box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.6);
+}
+
+.featured3d-shade {
+  background: rgba(0, 0, 0, 0.85);
+  box-shadow: 0 0 calc(var(--w) * 0.022) calc(var(--w) * 0.006) rgba(0, 0, 0, 0.85);
+}
+
+/* The image's hover zoom waits until the pieces are down. */
+.featured3d-shot[data-lifted] .featured-study__media:hover img {
+  transform: none;
+}
+
+/* Phones and tablets: the display stands above the text, on the image's
+   space, so it needs its room above the row only. */
+@media (max-width: 900px) {
+  .featured3d-stage--armed {
+    padding-block: clamp(8rem, calc(83vw + 2rem), 22rem) 0;
+  }
+
+  .featured-study--flip > .featured3d-shot {
+    order: 0;
+  }
+}
+
+/* A short, wide screen (a phone on its side): the image's space is already
+   taller than the screen. */
+@media (max-width: 900px) and (max-height: 520px) {
+  .featured3d-stage--armed {
+    padding-block: 2rem 0;
+  }
+}

@@ -11,11 +11,11 @@ if (!fs.existsSync(path.join(dist, 'index.html'))) {
   process.exit(1);
 }
 const files = fs.readdirSync(path.join(dist, 'assets'));
-const leaked = files.filter((name) => /Scroll3DSection|katanaScene|ivory-katana/.test(name));
+const leaked = files.filter((name) => /Scroll3DSection|katanaScene|armourScene|ivory-/.test(name));
 const scripts = files.filter((name) => name.endsWith('.js'));
 for (const name of scripts) {
   const source = fs.readFileSync(path.join(dist, 'assets', name), 'utf8');
-  if (/scroll3d__|WebGLRenderer/.test(source)) leaked.push(`${name} (contains 3D code)`);
+  if (/scroll3d__|featured3d|WebGLRenderer/.test(source)) leaked.push(`${name} (contains 3D code)`);
 }
 if (leaked.length) {
   console.error(`Scroll 3D is off by default but reached the build:\n  ${leaked.join('\n  ')}`);
