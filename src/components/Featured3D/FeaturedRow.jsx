@@ -6,6 +6,7 @@ import { HEADER, rowProgress } from './featured3d.js';
 import {
   FRAME,
   PERSPECTIVE,
+  SETTLE_AT,
   anchorOffset,
   arriveFrom,
   coverFit,
@@ -15,6 +16,7 @@ import {
   liftHeight,
   pieceBox,
   piecePose,
+  pieceRise,
   poseTransform,
   rowTravel,
   shaped,
@@ -46,18 +48,20 @@ const radius = (value, scale) => {
   return Array.isArray(value) ? value.map(corner).join(' ') : corner(value || 0);
 };
 
-function Piece({ piece, pieces, src }) {
+function Piece({ piece, pieces, source }) {
   const riders = pieces.filter((other) => other.on === piece.id);
   return (
     <div className="featured3d-piece" data-piece={piece.id}>
-      <div className="featured3d-face">
-        <img src={src} alt="" decoding="sync" draggable={false} />
+      {piece.step && <div className="featured3d-cast" data-cast={piece.id} />}
+      <div className="featured3d-face" data-face={piece.id}>
+        <img {...source} alt="" decoding="sync" draggable={false} />
         {riders.map((rider) => (
           <Under key={rider.id} piece={rider} />
         ))}
+        {piece.step && <div className="featured3d-edge" data-edge={piece.id} />}
       </div>
       {riders.map((rider) => (
-        <Piece key={rider.id} piece={rider} pieces={pieces} src={src} />
+        <Piece key={rider.id} piece={rider} pieces={pieces} source={source} />
       ))}
     </div>
   );
@@ -116,9 +120,11 @@ export default function FeaturedRow({ study, index = 0, row }) {
     const parts = row.pieces.map((piece) => ({
       piece,
       element: find('piece', piece.id),
-      face: find('piece', piece.id).firstElementChild,
+      face: find('face', piece.id),
       plate: find('plate', piece.id),
       shade: find('shade', piece.id),
+      cast: find('cast', piece.id),
+      edge: find('edge', piece.id),
       box: null,
       hinge: [0.5, 0.5],
       shown: '',
@@ -138,6 +144,8 @@ export default function FeaturedRow({ study, index = 0, row }) {
     let strength = 0;
     let compact = false;
     let travel = 1;
+    let settle = SETTLE_AT;
+    let eyeX = null;
 
     const lift = (on) => {
       if (on === lifted) return;
@@ -145,6 +153,9 @@ export default function FeaturedRow({ study, index = 0, row }) {
       if (on) shot.setAttribute('data-lifted', '');
       else shot.removeAttribute('data-lifted');
     };
+
+    // The eye's height over the image, following the screen only so far.
+    const followed = (y, tall) => tall / 2 + (y - tall / 2) * (row.follow ?? 1);
 
     // Sizes and places: only when the image's size changes, never per frame.
     const layout = () => {
@@ -171,6 +182,8 @@ export default function FeaturedRow({ study, index = 0, row }) {
         part.box = box;
         part.hinge = piece.hinge || [0.5, 0.5];
         const rounded = radius(piece.radius, scale);
+        if (part.cast) part.cast.style.borderRadius = rounded;
+        if (part.edge) part.edge.style.borderRadius = rounded;
         for (const element of [part.element, part.plate, part.shade]) {
           element.style.left = `${box.left - parent.left}px`;
           element.style.top = `${box.top - parent.top}px`;
@@ -211,11 +224,28 @@ export default function FeaturedRow({ study, index = 0, row }) {
         };
       }
       const frameBox = { left: media.left + 1, top: media.top + 1, right: media.left + 1 + wide, bottom: media.top + 1 + tall };
-      strength = fitStrength(row, { width: wide, height: tall, eyes: eyeRange(frameBox, viewWidth), room, compact });
+      // Beside the text the space is uneven, and it changes with the window.
+      // Try the middle first, so the steps come out about evenly on both
+      // sides. Move the eye sideways only if that lets them come out further.
+      const range = eyeRange(frameBox, viewWidth).map((eye) => ({ ...eye, y: followed(eye.y, tall) }));
+      const tries = compact ? [0.5] : [0.5, range[0].x / wide, 0.6, 0.4, 0.3];
+      strength = 0;
+      for (const share of tries) {
+        const x = share * wide;
+        const fits = fitStrength(row, { width: wide, height: tall, eyes: range.map((eye) => ({ ...eye, x })), room, compact });
+        if (fits > strength) {
+          strength = fits;
+          eyeX = x;
+        }
+        if (strength === 1) break;
+      }
       if (strength < MIN_STRENGTH) strength = 0;
       width = wide;
       height = tall;
-      from = arriveFrom(tall, window.innerHeight - HEADER);
+      const view = window.innerHeight - HEADER;
+      from = arriveFrom(tall, view);
+      // A picture taller than the screen shows its lower part later.
+      settle = (row.settle ?? SETTLE_AT) - Math.max(0, tall - view) / view;
     };
 
     const draw = (now) => {
@@ -240,17 +270,19 @@ export default function FeaturedRow({ study, index = 0, row }) {
       else if (elapsed) shown += (target - shown) * (1 - Math.exp(-elapsed / FOLLOW_MS));
       if (Math.abs(target - shown) < 0.0005) shown = target;
 
-      travel = rowTravel(shown, from);
-      if (travel >= 1) {
+      travel = rowTravel(shown, from, settle);
+      if (travel >= 1 || parts.every((part) => !pieceRise(part.piece, travel))) {
         lift(false);
       } else {
         const media = { left: rect.left + 1, top: rect.top + 1, right: rect.left + 1 + width, bottom: rect.top + 1 + height };
         const eye = eyePoint(media, document.documentElement.clientWidth, HEADER + viewHeight / 2);
-        layers.style.perspectiveOrigin = `${eye.x.toFixed(1)}px ${eye.y.toFixed(1)}px`;
+        layers.style.perspectiveOrigin = `${(eyeX ?? eye.x).toFixed(1)}px ${followed(eye.y, height).toFixed(1)}px`;
         for (const part of parts) {
           const piece = shaped(part.piece, compact);
-          const pose = piecePose(piece, travel, strength);
-          const transform = poseTransform(pose, width);
+          const rise = pieceRise(piece, travel);
+          const pose = piecePose(piece, travel, strength * rise);
+          const out = pose.gone * rise;
+          const transform = out ? poseTransform(pose, width) : 'none';
           if (transform !== part.shown) {
             part.shown = transform;
             part.element.style.transform = transform;
@@ -259,14 +291,19 @@ export default function FeaturedRow({ study, index = 0, row }) {
           // piece still covers its own place. The shadow slides out from
           // under the piece and softens as it rises.
           const high = liftHeight(pose, part.box, part.hinge, width) / width;
-          const plate = Math.min(1, pose.gone * 16);
+          const plate = Math.min(1, out * 16);
           const shade = Math.min(1, high / 0.03) * (0.62 - 0.22 * Math.min(1, high / 0.2));
           const under = `${plate.toFixed(3)},${shade.toFixed(3)},${high.toFixed(4)}`;
           if (under !== part.under) {
             part.under = under;
             part.plate.style.opacity = plate.toFixed(3);
             part.shade.style.opacity = shade.toFixed(3);
-            part.shade.style.transform = `translate(${(high * width * 0.22).toFixed(2)}px,${(high * width * 0.42).toFixed(2)}px)`;
+            // A step is high enough to throw its shadow off the picture; its
+            // own cast shadow carries it there, so this one stays close.
+            const drop = Math.min(high, 0.1) * width;
+            part.shade.style.transform = `translate(${(drop * 0.22).toFixed(2)}px,${(drop * 0.42).toFixed(2)}px)`;
+            if (part.cast) part.cast.style.opacity = out.toFixed(3);
+            if (part.edge) part.edge.style.opacity = out.toFixed(3);
           }
         }
         lift(true);
@@ -343,6 +380,11 @@ export default function FeaturedRow({ study, index = 0, row }) {
   }, [src, row]);
 
   const pieces = row.pieces;
+  // The steps come out larger than the picture, so beside the text their
+  // copies ask for a larger file than the row's own image does.
+  const source = study.image?.srcSet
+    ? { src: study.image.src, srcSet: study.image.srcSet, sizes: '(max-width: 900px) calc(100vw - 2rem), 900px' }
+    : { src };
   const ground = pieces.filter((piece) => !piece.on);
 
   return (
@@ -367,7 +409,7 @@ export default function FeaturedRow({ study, index = 0, row }) {
             </div>
             <div className="featured3d-space">
               {ground.map((piece) => (
-                <Piece key={piece.id} piece={piece} pieces={pieces} src={src} />
+                <Piece key={piece.id} piece={piece} pieces={pieces} source={source} />
               ))}
             </div>
           </div>

@@ -1,21 +1,25 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import FeaturedStudy from '../FeaturedStudy/FeaturedStudy';
 import { caseStudies, featuredCaseStudies } from '../../data/caseStudies';
 import { chooseMode } from '../Scroll3D/scroll3d.js';
 import { HEADER, armourLayout, armourPose, rowProgress } from './featured3d.js';
+import { startFalling } from './falling.js';
 import FeaturedRow from './FeaturedRow.jsx';
+import LayeredScreen from './LayeredScreen.jsx';
+import { SCREENS } from './layers.js';
 import { ROWS } from './rows.js';
+import Shelf from './Shelf.jsx';
+import SwingRow from './SwingRow.jsx';
 import './Featured3D.css';
 
-// VITE_FEATURED_3D=true: the home page's featured rows are the normal rows,
-// with one more at the end for the 3D modding showcase. On that last row the
+// VITE_FEATURED_3D=true: the home page's featured projects stand on a 3D shelf
+// (Shelf.jsx), with a row after it for the 3D modding showcase. On that row the
 // Ivory Dragon helmet and the Ivory Scale Cuirass stand free of the page: they
 // start apart and turned away, and come together into one armour display as
 // the row scrolls in. vite.config.js points the `featured3d-entry` alias here.
-// A row listed in rows.js also has its screenshot come apart in depth as it
-// scrolls in (FeaturedRow.jsx); it is otherwise the same row.
 //
-// The row's normal image stays in place while the models load, and for anyone
+// The armour row's normal image stays in place while the models load, and for anyone
 // who prefers reduced motion, saves data, has no WebGL or a low-power device,
 // or whose models are missing or fail to load. three.js and the models are
 // fetched as the row gets near; nothing is drawn while it is off the screen.
@@ -28,9 +32,9 @@ const finale = caseStudies.find((study) => study.slug === '3d-modding-showcase')
 const files = import.meta.glob('../../assets/3d/review/*.glb', { query: '?url', import: 'default', eager: true });
 const file = (name) => Object.entries(files).find(([path]) => path.endsWith(`/${name}.glb`))?.[1];
 const MODELS = {
-  full: { helmet: file('ivory-dragon-mask-web'), cuirass: file('ivory-scale-cuirass-web') },
+  full: { helmet: file('ivory-dragon-mask-web'), cuirass: file('ivory-scale-cuirass-v3d-web') },
   // Fewer triangles and smaller textures for phones.
-  light: { helmet: file('ivory-dragon-mask-phone'), cuirass: file('ivory-scale-cuirass-phone') },
+  light: { helmet: file('ivory-dragon-mask-phone'), cuirass: file('ivory-scale-cuirass-v3d-phone') },
 };
 const complete = (set) => Boolean(set.helmet && set.cuirass);
 const chooseModels = () => {
@@ -38,6 +42,40 @@ const chooseModels = () => {
   const order = small ? [MODELS.light, MODELS.full] : [MODELS.full, MODELS.light];
   return order.find(complete) || null;
 };
+
+// The looks being compared. A build always gets the first one; the local dev
+// server adds a small switcher (TryBar.jsx) and remembers the last choice.
+const LOOKS = ['shelf', 'swing', 'plain', 'old'];
+const TRYING = import.meta.env.DEV;
+const TryBar = import.meta.env.DEV ? lazy(() => import('./TryBar.jsx')) : null;
+const TRY_KEY = 'portfolio-try-look';
+const remembered = () => {
+  const first = { look: LOOKS[0], falling: true, screen: true };
+  if (!TRYING) return first;
+  try {
+    const saved = JSON.parse(localStorage.getItem(TRY_KEY));
+    return LOOKS.includes(saved?.look)
+      ? { look: saved.look, falling: saved.falling !== false, screen: saved.screen !== false }
+      : first;
+  } catch {
+    return first;
+  }
+};
+
+function Projects({ look, screen }) {
+  if (look === 'shelf') return <Shelf studies={featuredCaseStudies} />;
+  return featuredCaseStudies.map((study, index) => {
+    if (look === 'swing') return <SwingRow key={study.slug} study={study} index={index} />;
+    if (look === 'old' && ROWS[study.slug]) {
+      return <FeaturedRow key={study.slug} study={study} index={index} row={ROWS[study.slug]} />;
+    }
+    // A sample: only the projects whose screenshot has been measured.
+    if (look === 'plain' && screen && SCREENS[study.slug]) {
+      return <LayeredScreen key={study.slug} study={study} index={index} />;
+    }
+    return <FeaturedStudy key={study.slug} study={study} index={index} />;
+  });
+}
 
 // How quickly the pose catches up with the scroll position, in milliseconds.
 const FOLLOW_MS = 110;
@@ -74,6 +112,8 @@ export default function Featured3D() {
   const [loaded, setLoaded] = useState(null);
   const [failed, setFailed] = useState(false);
   const [live, setLive] = useState(false);
+  const [{ look, falling, screen }, setTrying] = useState(remembered);
+  const rootRef = useRef(null);
   const stageRef = useRef(null);
   const canvasRef = useRef(null);
   // After a failure the row goes back to its image. The room the display had
@@ -86,6 +126,26 @@ export default function Featured3D() {
     if (stage && stage.getBoundingClientRect().top < window.innerHeight) setHeld(true);
     setFailed(true);
   }, []);
+
+  // The section's heading and the projects' text fall into place.
+  useLayoutEffect(
+    () => (falling ? startFalling(rootRef.current.closest('section')) : undefined),
+    [look, falling, screen]
+  );
+
+  // A new choice starts again from the top of the section, so its motion can
+  // be seen by scrolling down.
+  const tryThis = (choice) => {
+    const next = { look, falling, screen, ...choice };
+    try {
+      localStorage.setItem(TRY_KEY, JSON.stringify(next));
+    } catch {
+      // Only a convenience: without storage, the choice lasts until a reload.
+    }
+    flushSync(() => setTrying(next));
+    const top = rootRef.current.closest('section').getBoundingClientRect().top;
+    window.scrollBy({ top: top - window.innerHeight * 0.45, behavior: 'instant' });
+  };
 
   // A reduced-motion preference can change while the page is open.
   useEffect(() => {
@@ -145,6 +205,18 @@ export default function Featured3D() {
     let frame = 0;
     let last = 0;
     let visible = false;
+    let ready = false;
+    let over = false;
+    mounted
+      .warm()
+      .then((ok) => {
+        if (over || !ok) return;
+        ready = true;
+        schedule();
+      })
+      .catch(() => {
+        if (!over) onLost();
+      });
     // The scroll position the pose is drawn for; it trails the real one a
     // little so wheel steps read as one move.
     let shown = null;
@@ -155,6 +227,7 @@ export default function Featured3D() {
 
     const draw = (now) => {
       frame = 0;
+      if (!ready) return;
       const viewWidth = document.documentElement.clientWidth;
       const viewHeight = window.innerHeight;
       const stageRect = stage.getBoundingClientRect();
@@ -256,6 +329,7 @@ export default function Featured3D() {
     return () => {
       if (frame) cancelAnimationFrame(frame);
       onScreen.disconnect();
+      over = true;
       theme.disconnect();
       window.removeEventListener('scroll', schedule);
       window.removeEventListener('resize', schedule);
@@ -268,13 +342,19 @@ export default function Featured3D() {
   const state = live && capable ? 'live' : 'flat';
 
   return (
-    <div className="featured3d-root" data-featured3d-state={state} data-featured3d-reason={failed ? 'scene-failed' : reason}>
-      {featuredCaseStudies.map((study, index) =>
-        ROWS[study.slug] ? (
-          <FeaturedRow key={study.slug} study={study} index={index} row={ROWS[study.slug]} />
-        ) : (
-          <FeaturedStudy key={study.slug} study={study} index={index} />
-        )
+    <div ref={rootRef} className="featured3d-root" data-featured3d-state={state} data-featured3d-reason={failed ? 'scene-failed' : reason}>
+      <Projects look={look} screen={screen} />
+      {TRYING && (
+        <Suspense fallback={null}>
+          <TryBar
+            look={look}
+            onLook={(id) => tryThis({ look: id })}
+            falling={falling}
+            onFalling={(on) => tryThis({ falling: on })}
+            screen={screen}
+            onScreen={(on) => tryThis({ screen: on })}
+          />
+        </Suspense>
       )}
       {finale && (
         <div

@@ -1,3 +1,4 @@
+import { Suspense, lazy } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Award, Bot, LayoutDashboard, Mail, Server, Users } from '../../components/Icon/icons';
 import FeaturedStudy from '../../components/FeaturedStudy/FeaturedStudy';
@@ -245,4 +246,22 @@ const About = () => {
   );
 };
 
-export default About;
+// Whole-page concepts to compare. Only the local dev server with the 3D flag
+// on loads them; every build gets the normal page.
+const Concepts =
+  import.meta.env.DEV && import.meta.env.VITE_FEATURED_3D === 'true'
+    ? lazy(() => import('../../concepts/Concepts.jsx'))
+    : null;
+
+const HomePage = () =>
+  Concepts ? (
+    <Suspense fallback={null}>
+      <Concepts>
+        <About />
+      </Concepts>
+    </Suspense>
+  ) : (
+    <About />
+  );
+
+export default HomePage;

@@ -25,6 +25,7 @@ import {
 } from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+import { decodeImages, warmUp } from './warm.js';
 import { CAMERA_DISTANCE, FORWARD, PIECES } from './featured3d.js';
 
 const NAMES = ['helmet', 'cuirass'];
@@ -73,6 +74,7 @@ export async function loadAssets(urls) {
     return { name: 'portfolio_image_textures' };
   });
   const [helmet, cuirass] = await Promise.all(NAMES.map((name) => loader.loadAsync(urls[name])));
+  await Promise.all([decodeImages(helmet.scene), decodeImages(cuirass.scene)]);
   return { helmet: helmet.scene, cuirass: cuirass.scene };
 }
 
@@ -176,6 +178,7 @@ export function mountScene(canvas, assets, { onLost } = {}) {
 
   let sized = '';
   let frames = 0;
+  let disposed = false;
   const corner = new Vector3();
 
   const lost = (event) => {
@@ -185,6 +188,8 @@ export function mountScene(canvas, assets, { onLost } = {}) {
   canvas.addEventListener('webglcontextlost', lost);
 
   return {
+    // Resolves true once the scene can be drawn without a stall.
+    warm: () => warmUp(renderer, scene, camera, () => disposed),
     get frames() {
       return frames;
     },
@@ -257,6 +262,7 @@ export function mountScene(canvas, assets, { onLost } = {}) {
       return result;
     },
     dispose() {
+      disposed = true;
       canvas.removeEventListener('webglcontextlost', lost);
       // The models belong to the loaded assets, which may be mounted again.
       for (const name of NAMES) pieces[name].fit.remove(pieces[name].model);

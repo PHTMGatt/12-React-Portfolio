@@ -1,0 +1,26 @@
+/* A row with a swinging case (SwingRow.jsx). The case itself is in Shelf.css;
+   the script sets its size and transforms. */
+.swing__stage {
+  position: relative;
+  min-width: 0;
+}
+
+.featured-study--flip > .swing__stage {
+  order: 2;
+}
+
+/* The case turns about its side edges, so only those carry the name. It fades
+   as the case opens and the edge gets thin. */
+.swing__stage .shelf__end {
+  font-size: 0;
+}
+
+.swing__stage .shelf__side {
+  color: rgb(255 255 255 / var(--name, 1));
+}
+
+@media (max-width: 900px) {
+  .featured-study--flip > .swing__stage {
+    order: 0;
+  }
+}

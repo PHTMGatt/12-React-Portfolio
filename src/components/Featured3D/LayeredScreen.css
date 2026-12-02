@@ -1,0 +1,246 @@
+/* The layered screen (LayeredScreen.jsx). Every height comes from three
+   numbers the script sets on the scene: --out (0 flat, 1 layers out), --k
+   (the picture's size against 620px) and the eye, --eye-x and --eye-y (the
+   middle of the window, measured from the scene's corner). Nothing rotates.
+   Light comes from above: lit top edges, shadows that fall down and right. */
+
+/* Registered so that packing flat can be a transition. */
+@property --out {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+
+@property --stand {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 1;
+}
+
+.layered {
+  --out: 0;
+  --stand: 1;
+  --k: 1;
+  --eye-x: 50%;
+  --eye-y: 50%;
+  --u: calc(var(--k) * 1px);
+  /* How far the picture's face stands off the page. */
+  --top: calc(var(--stand) * 22 * var(--u));
+
+  position: relative;
+  display: block;
+  aspect-ratio: 16 / 9;
+  perspective: 820px;
+  perspective-origin: var(--eye-x) var(--eye-y);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.featured-study--flip > .layered {
+  order: 2;
+}
+
+.layered__body,
+.layered__plate,
+.layered__rise {
+  position: absolute;
+  inset: 0;
+  display: block;
+  transform-style: preserve-3d;
+}
+
+/* The slab's sides: a stack of thin slices, so its corners stay round. Lit
+   from above, so the top side is lighter than the underside. */
+.layered__slice {
+  position: absolute;
+  inset: 0;
+  display: block;
+  border-radius: var(--radius-lg);
+  background: linear-gradient(180deg, #33435f 0%, #141d30 34%, #070b14 100%);
+  transform: translateZ(calc(var(--top) * var(--n) / 6));
+}
+
+/* The lowest slice lies on the page and throws the slab's shadow: tight where
+   it touches, then falling away down and to the right. */
+.layered__slice:first-child {
+  box-shadow:
+    0 calc(1px + var(--stand) * 3px) calc(3px + var(--stand) * 5px) rgb(0 0 0 / 0.7),
+    calc(var(--stand) * 10px) calc(10px + var(--stand) * 20px) calc(22px + var(--stand) * 30px) rgb(0 0 0 / 0.42);
+}
+
+.layered__face {
+  position: absolute;
+  inset: 0;
+  display: block;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  background: var(--surface-sunken);
+  transform: translateZ(var(--top));
+}
+
+.layered__face img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* A hairline round the face, drawn over the picture so the picture keeps its
+   exact size: the parts are placed against it. */
+.layered__face::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.2),
+    inset 0 0 0 1px rgb(255 255 255 / 0.07);
+  pointer-events: none;
+}
+
+.layered__part {
+  /* The top of what this part stands on: the face, or (--on: 1) another part,
+     which rides a little higher than its own numbers say (see the plate). */
+  --under: calc(var(--top) + var(--on) * (1px + var(--out) * 2px) + var(--out) * var(--floor) * var(--u));
+
+  position: absolute;
+  display: block;
+  transform-style: preserve-3d;
+}
+
+.layered__hole,
+.layered__shade,
+.layered__edge,
+.layered__top {
+  position: absolute;
+  inset: 0;
+  display: block;
+  border-radius: var(--corners);
+}
+
+/* Where the part was cut from: only seen once the part has moved off it. */
+.layered__hole {
+  background: #03060c;
+  box-shadow: inset 0 1px 3px #000;
+  opacity: min(1, calc(var(--out) * 5));
+  transform: translateZ(calc(var(--under) + 0.3px));
+}
+
+.layered__shade {
+  background: rgb(0 0 0 / 0.62);
+  filter: blur(calc(var(--out) * (2px + var(--lift) * 0.2px)));
+  opacity: var(--out);
+  transform: translate3d(
+    calc(var(--out) * var(--lift) * 0.12px),
+    calc(var(--out) * var(--lift) * 0.3px),
+    calc(var(--under) + 0.6px)
+  );
+}
+
+/* Flat, a part lies 1px up; out, it clears its own cut-out and shadow. */
+.layered__plate {
+  transform: translateZ(calc(var(--top) + 1px + var(--out) * (2px + (var(--floor) + var(--lift)) * var(--u))));
+}
+
+/* The part's cut edge, just under its top: dark, so it reads as a side in
+   shadow and never as a second copy of the part. */
+.layered__edge {
+  background: linear-gradient(180deg, #3a4a68 0%, #101828 55%, #05080f 100%);
+  transform: translateZ(calc(-3 * var(--u)));
+}
+
+.layered__top {
+  overflow: hidden;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.22),
+    inset 0 0 0 1px rgb(255 255 255 / 0.06);
+}
+
+.layered__top img {
+  position: absolute;
+  display: block;
+  max-width: none;
+}
+
+/* A part you can touch rises to meet the pointer, and shows its outline. */
+@media (hover: hover) {
+  .layered__rise {
+    transition: transform 0.22s var(--ease);
+  }
+
+  .layered__part--touch:hover .layered__rise {
+    transform: translateZ(calc(14 * var(--u)));
+  }
+
+  .layered__part--touch:hover .layered__top {
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.3),
+      inset 0 0 0 1px color-mix(in oklab, var(--accent) 75%, transparent);
+  }
+}
+
+/* Opening the case study: the layers sink back and the slab sits down. */
+.layered[data-closing] {
+  --out: 0 !important;
+  --stand: 0 !important;
+
+  transition:
+    --out 0.22s var(--ease),
+    --stand 0.22s var(--ease);
+}
+
+/* Packed flat: one plain picture for the browser to carry across. */
+.layered[data-flat] {
+  perspective: none;
+}
+
+.layered[data-flat] .layered__slice,
+.layered[data-flat] .layered__part {
+  visibility: hidden;
+}
+
+.layered[data-flat] .layered__face {
+  transform: none;
+  view-transition-name: study-shot;
+}
+
+/* The picture it grows into. This file is only loaded with the homepage's
+   featured work, so other pages are untouched until someone comes from there. */
+.case-study__hero {
+  view-transition-name: study-shot;
+}
+
+::view-transition-group(study-shot) {
+  animation-duration: 0.56s;
+  animation-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+::view-transition-old(study-shot),
+::view-transition-new(study-shot) {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* The old page leaves quickly and the new one arrives a beat later, so their
+   words are not read through each other while the picture travels. */
+html[data-carrying]::view-transition-old(root) {
+  animation-duration: 0.16s;
+}
+
+html[data-carrying]::view-transition-new(root) {
+  animation-duration: 0.32s;
+  animation-delay: 0.14s;
+}
+
+/* The new page is already in place when it is shown: no second entrance. */
+html[data-carrying] .page-enter {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}

@@ -1,0 +1,174 @@
+/* The shelf of project cases (Shelf.jsx). The script sets the sizes (--w, --h
+   and --d: a case's width, height and depth) and the transforms. */
+.shelf__stage {
+  position: relative;
+  perspective-origin: 50% 50%;
+}
+
+.shelf__group {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  /* This flat layer is in front of the turned cases; let clicks through. */
+  pointer-events: none;
+}
+
+.shelf__case {
+  pointer-events: auto;
+  position: absolute;
+  top: calc(50% - var(--h) / 2);
+  left: calc(50% - var(--w) / 2);
+  width: var(--w);
+  height: var(--h);
+  cursor: pointer;
+  transform-style: preserve-3d;
+}
+
+.shelf__face {
+  position: absolute;
+  backface-visibility: hidden;
+  background: var(--edge);
+}
+
+.shelf__cover {
+  inset: 0;
+  display: block;
+  overflow: hidden;
+  transform: translateZ(calc(var(--d) / 2));
+}
+
+.shelf__cover img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+}
+
+.shelf__shade {
+  position: absolute;
+  inset: 0;
+  background: #000;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.shelf__back {
+  inset: 0;
+  transform: rotateY(180deg) translateZ(calc(var(--d) / 2));
+}
+
+/* The edges, with the project's name. The thin light line is the case's rim. */
+.shelf__side,
+.shelf__end {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16);
+  user-select: none;
+}
+
+.shelf__side {
+  top: 0;
+  left: calc(50% - var(--d) / 2);
+  width: var(--d);
+  height: 100%;
+  font-size: clamp(0.9rem, 1.5vw, 1.25rem);
+  writing-mode: vertical-rl;
+}
+
+.shelf__side--left {
+  transform: rotateY(-90deg) translateZ(calc(var(--w) / 2));
+}
+
+.shelf__side--right {
+  transform: rotateY(90deg) translateZ(calc(var(--w) / 2));
+}
+
+.shelf__end {
+  top: calc(50% - var(--d) / 2);
+  left: 0;
+  width: 100%;
+  height: var(--d);
+  font-size: 1rem;
+}
+
+.shelf__end--top {
+  transform: rotateX(90deg) translateZ(calc(var(--h) / 2));
+}
+
+.shelf__end--bottom {
+  transform: rotateX(-90deg) translateZ(calc(var(--h) / 2));
+}
+
+/* Only the edges that can be seen carry the name. */
+.shelf__stage[data-upright='false'] .shelf__end,
+.shelf__stage[data-upright='true'] .shelf__side {
+  font-size: 0;
+}
+
+/* Keyboard focus shows on the case that the focused tab stands for. */
+.shelf__case.is-focused .shelf__face {
+  outline: 3px solid var(--accent);
+  outline-offset: -3px;
+}
+
+/* A soft shadow where the cases stand. */
+.shelf__floor {
+  position: absolute;
+  right: 4%;
+  bottom: 0;
+  left: 4%;
+  height: 44px;
+  background: radial-gradient(closest-side, rgba(0, 4, 12, 0.6), transparent);
+  pointer-events: none;
+}
+
+:root[data-theme='light'] .shelf__floor {
+  background: radial-gradient(closest-side, rgba(15, 23, 42, 0.22), transparent);
+}
+
+.shelf__stage[data-upright='true'] .shelf__floor {
+  display: none;
+}
+
+/* All the texts share one space; only the chosen one shows. */
+.shelf__panels {
+  display: grid;
+  /* Room for the project's title to fall without crossing the cases. */
+  margin-top: clamp(2rem, 4vw, 3rem);
+}
+
+.shelf__panel {
+  grid-area: 1 / 1;
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity 0.35s var(--ease);
+}
+
+.shelf__panel.is-active {
+  visibility: visible;
+  opacity: 1;
+}
+
+@media (min-width: 901px) {
+  .shelf__panel .featured-study__content {
+    columns: 2;
+    column-gap: clamp(2rem, 5vw, 4rem);
+  }
+
+  .shelf__panel .featured-study__stats {
+    margin-top: 0;
+    break-before: column;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shelf__panel {
+    transition: none;
+  }
+}

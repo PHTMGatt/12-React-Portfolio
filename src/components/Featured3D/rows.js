@@ -31,50 +31,49 @@ export const FRAME = -1;
 //   hinge   the point the piece turns about, as shares of its own box
 //   from    where it starts; it ends flat in its place
 //   span    the part of the row's travel (0 to 1) in which it moves
+//   rise    optional: the part of the travel in which it comes out; without
+//           it, the piece starts fully out
+//   step    true for a large step: it casts its shadow on the page too
 //   compact overrides for phones, where the image is narrow and has no margin
 export const ROWS = {
-  // An exploded view: the hero panel, its button and counters, and the three
-  // map cards float above the window as parallel sheets, and close up.
+  // Two joined steps come out of the picture: the hero panel tips its lower
+  // edge toward the reader, and the whole "Pick your next run." section is a
+  // nearer step below it. The three cards stay on their step, barely raised.
+  //   settle  rowProgress() value at which everything is down again
+  //   follow  how far the eye follows the screen: less keeps the steps joined
   'zombies-hub-2': {
+    settle: -0.4,
+    follow: 0.3,
     pieces: [
       {
         id: 'hero',
-        rect: [176, 140, 1508, 645],
+        step: true,
+        rect: [178, 133, 1507, 643],
         radius: 16,
         plate: '#020912',
-        from: { y: -0.015, z: 0.11, rx: 14, ry: 10 },
-        span: [0, 0.8],
-        compact: { from: { z: 0.05, rx: 18 } },
+        hinge: [0.5, 0],
+        rise: [0.04, 0.38],
+        from: { y: 0.018, z: 0.27, rx: 12 },
+        span: [0.49, 0.96],
+        compact: { from: { y: 0.004, z: 0.06, rx: 8 } },
       },
-      { id: 'stats', on: 'hero', rect: [1024, 545, 1454, 622], radius: 12, plate: '#030c15', from: { z: 0.06 }, span: [0.45, 0.96] },
-      { id: 'cta', on: 'hero', rect: [251, 550, 470, 604], radius: 10, plate: '#020c16', from: { z: 0.09 }, span: [0.52, 1] },
+      { id: 'stats', on: 'hero', rect: [1024, 545, 1454, 622], radius: 12, plate: '#030c15', rise: [0.14, 0.42], from: { z: 0.012 }, span: [0.49, 0.96] },
+      { id: 'cta', on: 'hero', rect: [251, 550, 470, 604], radius: 10, plate: '#020c16', rise: [0.14, 0.42], from: { z: 0.02 }, span: [0.49, 0.96] },
       {
-        id: 'origins',
-        rect: [171, 739, 611, 908],
-        radius: 12,
+        id: 'group',
+        step: true,
+        rect: [166, 662, 1518, 914],
+        radius: 16,
         plate: '#020912',
-        from: { y: 0.035, z: 0.16, rx: 14, ry: 10 },
-        span: [0.08, 0.84],
-        compact: { from: { y: 0.02, z: 0.06, rx: 18 } },
+        hinge: [0.5, 0],
+        rise: [0.08, 0.42],
+        from: { y: -0.012, z: 0.5, rx: 16 },
+        span: [0.53, 1],
+        compact: { from: { z: 0.15, rx: 12 } },
       },
-      {
-        id: 'revelations',
-        rect: [625, 739, 1059, 908],
-        radius: 12,
-        plate: '#020912',
-        from: { y: 0.045, z: 0.2, rx: 14, ry: 10 },
-        span: [0.16, 0.92],
-        compact: { from: { y: 0.03, z: 0.085, rx: 18 } },
-      },
-      {
-        id: 'mob',
-        rect: [1072, 739, 1513, 908],
-        radius: 12,
-        plate: '#020912',
-        from: { y: 0.055, z: 0.24, rx: 14, ry: 10 },
-        span: [0.24, 1],
-        compact: { from: { y: 0.04, z: 0.11, rx: 18 } },
-      },
+      { id: 'origins', on: 'group', rect: [171, 739, 611, 908], radius: 12, plate: '#020912', rise: [0.18, 0.44], from: { z: 0.008 }, span: [0.48, 0.92] },
+      { id: 'revelations', on: 'group', rect: [625, 739, 1059, 908], radius: 12, plate: '#020912', rise: [0.2, 0.46], from: { z: 0.008 }, span: [0.48, 0.92] },
+      { id: 'mob', on: 'group', rect: [1072, 739, 1513, 908], radius: 12, plate: '#020912', rise: [0.22, 0.48], from: { z: 0.008 }, span: [0.48, 0.92] },
     ],
   },
 };
@@ -133,6 +132,13 @@ export function shaped(piece, compact) {
 export function pieceGone(piece, travel) {
   const [start, end] = piece.span || [0, 1];
   return 1 - ease(clamp01((travel - start) / (end - start)));
+}
+
+// 0 while the piece is still flush with the picture, 1 once it is fully out.
+export function pieceRise(piece, travel) {
+  if (!piece.rise) return 1;
+  const [start, end] = piece.rise;
+  return ease(clamp01((travel - start) / (end - start)));
 }
 
 // Where a piece is for a given travel. `strength` scales the whole move down

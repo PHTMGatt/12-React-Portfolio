@@ -1,0 +1,387 @@
+/* The "Order up" concept (OrderUp.jsx). Its colours are its own, so it looks
+   the same in both themes. */
+.order {
+  --ticket: 400px;
+  --ink: #14181a;
+  --red: #c8201a;
+
+  position: relative;
+  overflow-x: clip;
+  color: var(--ink);
+}
+
+.band__in,
+.order__track {
+  width: min(var(--container), 100% - 2 * var(--gutter));
+  margin-inline: auto;
+}
+
+.band__in {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--ticket);
+  column-gap: clamp(2.5rem, 6vw, 6rem);
+}
+
+.band__scene,
+.slip__text {
+  position: relative;
+  z-index: 1;
+  grid-row: 1;
+  padding-block: clamp(5rem, 11vw, 9rem);
+}
+
+/* The paper: one piece in each band, so it runs unbroken down the page. */
+.slip,
+.slip__text {
+  grid-column: 2;
+}
+
+.slip {
+  grid-row: 1;
+  background: linear-gradient(90deg, #e4e8e9, #fbfcfc 7%, #fbfcfc 90%, #dfe3e5);
+  box-shadow: 0 0 26px rgb(0 0 0 / 28%);
+}
+
+/* Each order prints from the top of its band, level with the big word. */
+.slip__text {
+  align-self: start;
+  padding-inline: 2.25rem;
+  font-family: 'Cascadia Mono', Consolas, 'SF Mono', Menlo, 'Roboto Mono', monospace;
+  font-size: 1.05rem;
+  line-height: 1.6;
+}
+
+.band--steel .slip__text,
+.band--last .slip__text {
+  align-self: center;
+}
+
+/* The line a kitchen printer puts at the top of every ticket. */
+.slip__no {
+  padding-bottom: 0.9rem;
+  border-bottom: 2px dashed currentcolor;
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.slip__text > * + *,
+.slip__text > div > * + * {
+  margin-top: 0.9rem;
+}
+
+.slip__text h2,
+.slip__name {
+  color: inherit;
+  font-family: inherit;
+  font-size: 2.1rem;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 1.1;
+}
+
+.slip__text a {
+  color: inherit;
+}
+
+.slip__text > div + div {
+  margin-top: 2.5rem;
+}
+
+/* Changes to an order print in red. */
+.slip__mods {
+  padding-left: 1.5rem;
+  color: var(--red);
+  list-style: none;
+}
+
+.slip__text dl {
+  padding-block: 1rem;
+  border-block: 2px dashed currentcolor;
+}
+
+.slip__text dl > div {
+  display: grid;
+  grid-template-columns: 4.6rem 1fr;
+  gap: 0.75rem;
+}
+
+.slip__text dl > div + div {
+  margin-top: 0.5rem;
+}
+
+.slip__text dt {
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.slip__text dd {
+  margin: 0;
+}
+
+.slip__links {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.slip__links a,
+.order__actions a {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.25em;
+}
+
+.order a:focus-visible {
+  outline: 3px solid var(--red);
+  outline-offset: 4px;
+}
+
+.order__portrait {
+  display: block;
+  width: 240px;
+  image-rendering: pixelated;
+}
+
+/* The roll, seen from above. */
+.order__track {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.order__roll {
+  position: absolute;
+  top: 0;
+  right: -3px;
+  width: calc(var(--ticket) + 6px);
+  overflow: hidden;
+  border-radius: 3px;
+  background:
+    linear-gradient(90deg, rgb(20 24 26 / 26%), transparent 4%, transparent 96%, rgb(20 24 26 / 26%)),
+    linear-gradient(#788186, #e9edee 16%, #fff 30%, #f1f3f4 46%, #c9cfd2 70%, #8b9498 88%, #6a7377);
+  box-shadow:
+    0 -1px 0 rgb(20 24 26 / 35%),
+    0 22px 26px -8px rgb(0 0 0 / 50%);
+}
+
+.order__seam {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 2px;
+  background: var(--ink);
+}
+
+/* Brushed steel, as on a kitchen pass. */
+.band--steel,
+.band--last {
+  background:
+    repeating-linear-gradient(0deg, rgb(255 255 255 / 16%) 0 1px, transparent 1px 3px, rgb(0 0 0 / 5%) 3px 4px),
+    linear-gradient(100deg, #aeb6ba, #dde1e3 32%, #bdc4c8 58%, #d6dbdd 82%, #a7afb4);
+}
+
+.band--steel .band__scene {
+  align-self: center;
+}
+
+.order h1,
+.order__end {
+  color: inherit;
+  font-size: clamp(2.7rem, 5.4vw, 5.2rem);
+  font-weight: 850;
+  letter-spacing: -0.06em;
+  line-height: 0.96;
+  text-wrap: balance;
+}
+
+.order__lede {
+  max-width: 34rem;
+  margin-top: 2rem;
+  font-size: 1.15rem;
+  line-height: 1.6;
+}
+
+.order__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 2rem;
+  margin-top: 2rem;
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.order__actions a {
+  color: inherit;
+}
+
+.band__word {
+  margin: 0;
+  line-height: 0.8;
+  white-space: nowrap;
+  user-select: none;
+}
+
+/* Zombies: one window, and seven boards over it. */
+.band--zombies {
+  background: #0e3036;
+}
+
+.band--zombies .band__word {
+  margin-bottom: clamp(3.5rem, 6vw, 5.5rem);
+  color: #d9cfae;
+  font-size: clamp(3.6rem, 10.2vw, 9.6rem);
+  font-weight: 900;
+  letter-spacing: -0.075em;
+  transform: scaleY(1.7);
+  transform-origin: 0 50%;
+}
+
+.band--zombies .band__scene {
+  padding-bottom: clamp(9rem, 17vw, 15rem);
+}
+
+.window {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  perspective: 1200px;
+}
+
+.window > :not(.boards),
+.fairway__shot > * {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+}
+
+.boards {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  transform-style: preserve-3d;
+}
+
+.board {
+  position: absolute;
+  left: -3%;
+  width: 106%;
+  height: 15.4%;
+  filter: drop-shadow(0 7px 5px rgb(0 0 0 / 45%));
+}
+
+/* Fairway: a map that rises into a green. */
+.band--fairway {
+  background: #cfe07a;
+}
+
+.band--fairway .band__word {
+  color: #164a30;
+  font-family: var(--font-quote);
+  font-size: clamp(5rem, 14vw, 13rem);
+  font-style: italic;
+  font-weight: 500;
+  letter-spacing: -0.05em;
+}
+
+.relief {
+  width: min(100%, 600px);
+  aspect-ratio: 1;
+  /* Low enough that the flag stands clear of the word above it. */
+  margin: 1rem auto -2rem;
+  perspective: 1400px;
+}
+
+.relief__turn {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+}
+
+.plate {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* These stand on the point they are placed at. */
+.relief__flag,
+.relief__ball {
+  position: absolute;
+  transform-origin: 0 0;
+}
+
+.relief__flag {
+  top: -150px;
+  left: -8px;
+  width: 80px;
+  height: 150px;
+  transform-origin: 8px 150px;
+}
+
+.relief__ball {
+  top: -15px;
+  left: -7.5px;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff 45%, #b9c4bc);
+  transform-origin: 7.5px 15px;
+}
+
+.fairway__shot {
+  aspect-ratio: 16 / 9;
+}
+
+/* A receipt roll shows red stripes when it is about to run out. */
+.band--last .slip {
+  background:
+    linear-gradient(90deg, rgb(200 32 26 / 55%) 0 16px, transparent 16px calc(100% - 16px), rgb(200 32 26 / 55%) calc(100% - 16px)),
+    #fbfcfc;
+}
+
+.band--last .band__scene {
+  align-self: center;
+}
+
+/* Phones and tablets: each scene stands on the paper, and its text follows. */
+@media (max-width: 900px) {
+  .order {
+    --ticket: 100%;
+  }
+
+  .band__in {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .band__scene,
+  .slip,
+  .slip__text {
+    grid-column: 1;
+  }
+
+  .slip {
+    grid-row: 1 / 3;
+  }
+
+  .band__scene {
+    padding: 4rem 1.25rem 1rem;
+  }
+
+  .band--zombies .band__scene {
+    padding-bottom: 9rem;
+  }
+
+  .band--zombies .band__word {
+    color: #0e3036;
+  }
+
+  .slip__text {
+    grid-row: 2;
+    padding: 1rem 1.25rem 4rem;
+  }
+}

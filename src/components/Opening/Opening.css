@@ -1,0 +1,256 @@
+/* The 3D opening (VITE_FEATURED_3D=true). See OpeningStage.jsx for the layers. */
+:root,
+[data-theme='dark'] {
+  --band: #0b3a5e;
+  --band-type: #124c77;
+}
+
+[data-theme='light'] {
+  --band: #b9dcf2;
+  --band-type: #a1cce8;
+}
+
+.home--3d,
+.opening {
+  position: relative;
+}
+
+/* The hero's colour. It runs up behind the header and stops at a hard edge. */
+.opening__band {
+  position: absolute;
+  inset: calc(-1 * var(--nav-height)) 0 0;
+  overflow: hidden;
+  background: var(--band);
+}
+
+.opening__word {
+  position: absolute;
+  right: -0.03em;
+  bottom: -0.035em;
+  color: var(--band-type);
+  font-size: min(39vw, 74svh);
+  font-weight: 800;
+  line-height: 0.8;
+  letter-spacing: -0.035em;
+  white-space: nowrap;
+  user-select: none;
+}
+
+.opening .hero {
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+  gap: clamp(1rem, 2vw, 2rem);
+  /* The edge shows on the first screen, with the helmet already across it. */
+  min-height: calc(100svh - var(--nav-height) - 72px);
+  padding-block: clamp(1.5rem, 3vw, 2.5rem);
+}
+
+/* Everything people read sits above the helmet. */
+/* On phones .hero__copy has no box of its own, so its children are raised. */
+.opening .hero__copy,
+.opening .hero__copy > *,
+.opening-next .stack-strip__inner,
+.opening-next .section-header {
+  position: relative;
+  z-index: 2;
+}
+
+/* The header takes its tint from what is under it. */
+body:has(.home--3d) {
+  --nav-bg: color-mix(in srgb, var(--bg) 55%, transparent);
+}
+
+.opening .hero__title {
+  max-width: 20ch;
+  font-size: clamp(2.5rem, 4.15vw, 4rem);
+}
+
+.opening .hero__title span,
+.opening .hero__lede,
+.opening .hero__facts {
+  color: color-mix(in srgb, var(--text) 80%, var(--band));
+}
+
+.opening .hero__slot {
+  justify-self: center;
+  width: 100%;
+  height: min(80svh, 48vw, 760px);
+  margin-bottom: -56px;
+}
+
+.opening .eyebrow {
+  gap: 0.8rem;
+  color: var(--accent-strong);
+}
+
+.hero__face {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: 50% 20%;
+}
+
+.opening-stage {
+  position: absolute;
+  z-index: 1;
+  top: calc(-1 * var(--nav-height));
+  left: 0;
+  width: 100%;
+  /* Not `hidden`, which would stop the view below from sticking. */
+  overflow-x: clip;
+  pointer-events: none;
+}
+
+.opening-stage__view {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+}
+
+.opening-stage__view canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 0.35s linear;
+}
+
+.opening-stage__still {
+  position: absolute;
+  width: auto;
+  max-width: none;
+  transform: translate(-50%, -50%);
+  transition: opacity 0.35s linear 0.2s;
+}
+
+.opening-stage.is-live canvas {
+  opacity: 1;
+}
+
+.opening-stage.is-live .opening-stage__still {
+  opacity: 0;
+}
+
+/* The helmet's shadow never falls on a project's text. */
+.opening-next .featured-study {
+  position: relative;
+  z-index: 2;
+}
+
+/* The section the helmet crosses into keeps its right side clear. */
+.opening-next .stack-strip {
+  border: 0;
+  background: none;
+}
+
+.opening-next .stack-strip__inner {
+  flex-direction: column;
+  align-items: flex-start;
+  padding-top: clamp(3rem, 7vw, 6rem);
+}
+
+.opening-next .stack-strip .chip-list {
+  max-width: min(520px, 42vw);
+  gap: 0.35rem 1.1rem;
+}
+
+.opening-next .stack-strip .chip {
+  padding: 0;
+  border: 0;
+  color: var(--text);
+  font-size: 1.05rem;
+}
+
+.opening-next .section-header {
+  max-width: none;
+  min-height: 380px;
+}
+
+.opening-next .section-header > :not(.opening__dock) {
+  max-width: min(560px, 54%);
+}
+
+.opening__dock {
+  position: absolute;
+  top: -40px;
+  right: 0;
+  width: 42%;
+  height: min(380px, 84svh);
+}
+
+/* Sideways phones: beside the headline, not below the first screen. */
+@media (max-height: 500px) and (min-width: 761px) {
+  .opening .hero__slot {
+    align-self: start;
+    margin-bottom: 0;
+  }
+}
+
+@media (max-width: 760px) {
+  .opening .hero {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    min-height: 0;
+    padding-block: 1.25rem 0;
+  }
+
+  .opening .hero__copy > .eyebrow {
+    grid-column: 1;
+    min-height: 0;
+    margin-bottom: 0.75rem;
+  }
+
+  /* The helmet comes straight after the headline, on the first screen. The
+     colour ends partway down it (--edge, set by OpeningStage.jsx), and the
+     rest of the hero carries on below, on the page's own colour. */
+  .opening .hero__slot {
+    grid-row: 3;
+    height: min(42svh, 360px);
+    margin: 0.5rem 0 1rem;
+  }
+
+  .opening .hero__lede {
+    grid-row: 4;
+  }
+
+  .opening .hero__actions {
+    grid-row: 5;
+  }
+
+  .opening .hero__facts {
+    grid-row: 6;
+  }
+
+  .opening .hero__lede,
+  .opening .hero__facts {
+    color: var(--text-muted);
+  }
+
+  .opening__band {
+    bottom: auto;
+    height: var(--edge, 100%);
+  }
+
+  .opening__word {
+    right: 0;
+    width: 100%;
+    font-size: 39vw;
+    text-align: center;
+  }
+
+  .opening-next .stack-strip .chip-list {
+    max-width: none;
+  }
+
+  .opening-next .section-header {
+    min-height: 0;
+  }
+
+  .opening-next .section-header > :not(.opening__dock) {
+    max-width: none;
+  }
+
+  .opening__dock {
+    display: none;
+  }
+}

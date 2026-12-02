@@ -1,0 +1,42 @@
+/* Falling words and letters (falling.js). */
+
+/* Not fallen yet. Opacity keeps it readable to screen readers. */
+.fall-waiting {
+  opacity: 0;
+}
+
+/* The copies are falling, so the real text under them is see-through. Its
+   borders stay. */
+.fall-moving {
+  -webkit-text-fill-color: transparent;
+}
+
+/* An empty point the copies are placed from. */
+.fall-layer {
+  position: absolute;
+  z-index: 2;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.fall-piece {
+  position: absolute;
+  white-space: pre;
+  user-select: none;
+  will-change: transform, opacity;
+}
+
+@media print {
+  .fall-waiting {
+    opacity: 1;
+  }
+
+  .fall-moving {
+    -webkit-text-fill-color: currentcolor;
+  }
+
+  .fall-layer {
+    display: none;
+  }
+}

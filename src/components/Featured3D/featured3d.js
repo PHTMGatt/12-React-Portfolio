@@ -26,7 +26,7 @@ export function rowProgress(centreY, viewTop, viewHeight) {
 // life against the chest piece, as it is on a real armour stand.
 export const PIECES = {
   helmet: { height: 0.44, width: 0.445, depth: 0.405 },
-  cuirass: { height: 0.62, width: 0.682, depth: 0.372 },
+  cuirass: { height: 0.62, width: 0.708, depth: 0.396 },
 };
 // Seated, the helmet's knot hangs this far below the top of the collar, inside
 // its opening, and the helmet stands NECK_FORWARD in front of the chest
