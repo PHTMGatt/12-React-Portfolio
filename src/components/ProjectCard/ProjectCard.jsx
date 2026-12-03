@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { ArrowUpRight, Lock, PlayCircle } from 'lucide-react';
+import { ArrowUpRight, Lock, PlayCircle } from '../Icon/icons';
 import GithubMark from '../GithubMark/GithubMark';
 import ProjectImage from '../ProjectImage/ProjectImage';
 import { categories } from '../../data/projects';
@@ -13,7 +13,11 @@ const statusLabels = {
   inactive: { text: 'Inactive', title: 'Not currently running' },
 };
 
-const ProjectCard = ({ project }) => {
+// The width the screenshot is shown at in the project grids. A caller that lays
+// the card out differently passes its own.
+const gridImageSizes = '(max-width: 640px) calc(100vw - 2rem), (max-width: 1024px) 45vw, 360px';
+
+const ProjectCard = ({ project, imageSizes = gridImageSizes }) => {
   const { title, summary, category, stack, image, links, caseStudy, status, statusNote, sourceRemoved } = project;
   const statusLabel = statusLabels[status];
 
@@ -23,7 +27,7 @@ const ProjectCard = ({ project }) => {
         <ProjectImage
           image={image}
           alt={`Screenshot of ${title}`}
-          sizes="(max-width: 640px) calc(100vw - 2rem), (max-width: 1024px) 45vw, 360px"
+          sizes={imageSizes}
           title={title}
           stack={stack}
           summary={summary}

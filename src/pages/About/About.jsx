@@ -1,11 +1,14 @@
 import { Link } from 'react-router-dom';
-import { ArrowRight, Award, Bot, LayoutDashboard, Mail, Server, Users } from 'lucide-react';
+import { ArrowRight, Award, Bot, LayoutDashboard, Mail, Server, Users } from '../../components/Icon/icons';
 import FeaturedStudy from '../../components/FeaturedStudy/FeaturedStudy';
 import { featuredCaseStudies } from '../../data/caseStudies';
 import { portraitSizes } from '../../data/imageSizes';
 import { coreStack, profile } from '../../data/profile';
 import usePageTitle from '../../hooks/usePageTitle';
 import headshot from '../../assets/photos/generated/bryen-headshot.webp.js';
+// Scroll-driven 3D prototype: null unless the build sets VITE_SCROLL_3D=true
+// (see the scroll3d-entry alias in vite.config.js).
+import Scroll3D from 'scroll3d-entry';
 import './About.css';
 
 const capabilities = [
@@ -142,6 +145,8 @@ const About = () => {
           </Link>
         </div>
       </section>
+
+      {import.meta.env.VITE_SCROLL_3D === 'true' && <Scroll3D />}
 
       {/* Capabilities */}
       <section className="section section--tint" aria-labelledby="build-title">
