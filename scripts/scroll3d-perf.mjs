@@ -1,4 +1,4 @@
-import { chromium } from 'playwright';
+import { launchBrowser } from './lib/launch-browser.mjs';
 import fs from 'node:fs/promises';
 import { assertPortfolioTarget } from './target-check.mjs';
 
@@ -23,7 +23,7 @@ const median = (values) => {
   return sorted[Math.floor(sorted.length / 2)];
 };
 
-const browser = await chromium.launch({ headless: true }).catch(() => chromium.launch({ headless: true, channel: 'chrome' }));
+const browser = await launchBrowser();
 const report = { label, base, runs, at: new Date().toISOString(), viewports: {} };
 
 try {

@@ -83,6 +83,8 @@ npm run test:browser                               # terminal 2
 
 They cover every route at desktop, tablet and mobile widths in both themes: one `h1` and one `main` per page, no horizontal overflow, no console errors, skip-link focus, the theme toggle, a mocked contact send (no real email goes out), the résumé PDF download, artwork delivery and font loading.
 
+Every check starts its browser through `scripts/lib/launch-browser.mjs`. The browser always runs headless and is closed in `finally`. If a run gets killed, the next run closes any browser it left behind.
+
 ## How it's built
 
 ```
