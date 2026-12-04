@@ -120,15 +120,6 @@ export const projects = [
     links: { repo: 'https://github.com/PHTMGatt/The-Daily-Bytes', live: 'https://the-daily-bytes-o4jo.onrender.com' },
   },
   {
-    id: 'pc-build-tracker',
-    title: 'PC Build Tracker',
-    summary: 'Quantity-aware planner for a custom PC build: wanted vs. owned parts, remaining spend and shared state in MongoDB, with an admin-only edit mode.',
-    category: 'full-stack',
-    stack: ['React', 'Node.js', 'Express', 'MongoDB'],
-    image: screenshotFor('pc-build-tracker'),
-    links: { live: 'https://pc-build-tracker.onrender.com' },
-  },
-  {
     id: 'kanban-board',
     title: 'Kanban Board',
     summary: 'Three-column Kanban board for creating, editing and moving tasks, with browser-local persistence.',
