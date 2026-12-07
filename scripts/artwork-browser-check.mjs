@@ -1,5 +1,5 @@
 import { assertPortfolioTarget } from './target-check.mjs';
-import { chromium } from 'playwright';
+import { launchBrowser } from './lib/launch-browser.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 
@@ -10,9 +10,7 @@ const viewports = [
   { name: 'mobile', width: 390, height: 844 },
 ];
 
-const browser = await chromium.launch({ headless: true }).catch(() =>
-  chromium.launch({ headless: true, channel: 'chrome' })
-);
+const browser = await launchBrowser();
 
 await fs.mkdir('artifacts/screenshots', { recursive: true });
 
