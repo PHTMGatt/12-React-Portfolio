@@ -13,7 +13,7 @@ const stories = {
       'Organised the codebase into a main hub app, self-contained map modules and shared UI, with map CSS scoped per module so one guide can never restyle another or the hub.',
       'Designed each guide around one question, “what do I do next?”, with short visual steps, puzzle solvers, boss references and video timestamps where seeing a location beats reading about it.',
       'Added a quality gate: source verification and a production compile on every push, Render deploys only after CI passes, and every build writes build-info.json so the live site maps to an exact commit.',
-      'Set up scheduled production smoke checks plus an on-demand 100-page desktop and mobile screenshot pass for visual QA.',
+      'Set up scheduled production smoke checks plus an on-demand desktop and mobile screenshot pass of the key pages for visual QA.',
     ],
     outcome:
       'One codebase and one hosting service replace a fleet of separate sites. Map-to-map navigation is instant, each guide keeps its own visual identity, and releases follow a repeatable, verified pipeline.',
@@ -25,8 +25,8 @@ const stories = {
       'Built secure sign-up and login with JSON Web Tokens, using React Context so the interface updates the moment auth state changes, with no page reloads.',
       'Integrated the Golf Course API for course search with tee-box ratings and slopes, saved straight to a trip itinerary.',
       'Added route planning with the Google Maps API, including amenities such as courses, fuel and rest areas along the way.',
-      'Integrated Open-Meteo forecasts for the saved trip date with a Fahrenheit and Celsius toggle, and calculated a USGA handicap index from live slope and rating data.',
-      'Served everything through an Apollo GraphQL API on Express and MongoDB Atlas, deployed to Render with GitHub Actions CI and scoped CSS to prevent style conflicts.',
+      'Added Open-Meteo trip-date forecasts, a separate weather view with a Fahrenheit and Celsius toggle, and an 18-hole score differential based on gross score, course rating and slope.',
+      'Trip and account data use Apollo GraphQL and MongoDB Atlas. Express routes handle course, map and weather requests. The app deploys to Render with GitHub Actions CI.',
     ],
     outcome:
       'A single-page app that replaces four separate planning tools, with a responsive interface that works on the phone in your golf bag.',
@@ -97,8 +97,8 @@ const stories = {
     problem:
       'Competitive clans were checking war progress by hand and moderating busy servers manually, and running every bot as its own hosted service duplicated infrastructure cost.',
     approach: [
-      'War Oracle polls the Clash of Clans API on a fixed interval, stores war snapshots over time and posts live status: score, stars, destruction and remaining attacks.',
-      'Threshold-based alerts are fully deduplicated, so each condition fires once per war: no repeat pings, no channel spam.',
+      'War Oracle polls the Clash of Clans API on a fixed interval and saves the latest war snapshot. Slash commands post who still has attacks left, plus stars, destruction and missed attacks.',
+      'Each time threshold fires once per war, and only while someone still has attacks left, so the channel is not spammed. That memory resets if the bot restarts, so a restart can repeat an alert.',
       'War Oracle handles war alerts and basic permission-gated Discord channel lockdown, unlock, own-message cleanup and /whoami commands.',
       'raspbi-pilot installs separate hardened systemd units for Legacy Bot and War Oracle on a Raspberry Pi; no confirmed Pi live runtime yet.',
     ],

@@ -57,11 +57,11 @@ export const projects = [
   {
     id: 'war-oracle',
     title: 'War Oracle',
-    summary: 'Clash of Clans war-intelligence bot with live status and deduplicated, threshold-based alerts.',
+    summary: 'Clash of Clans war-intelligence bot with live status and threshold-based alerts.',
     category: 'automation',
     stack: ['Node.js', 'discord.js', 'CoC API'],
     image: screenshotFor('war-oracle'),
-    links: { repo: 'https://github.com/PHTMGatt/War-Oracle-Bot' },
+    links: { repo: 'https://github.com/PHTMGatt/Clash-Commander-Bot' },
     caseStudy: 'clash-automation',
   },
   {

@@ -11,7 +11,7 @@ test('titleOf reads and tidies the title', () => {
 });
 
 test('the real Portfolio passes', async () => {
-  assert.equal(await assertPortfolioTarget('http://x', page('Bryen Gatt — Full-Stack Developer')), 'Bryen Gatt — Full-Stack Developer');
+  assert.equal(await assertPortfolioTarget('http://x', page('Bryen Gatt — AI-Augmented Full-Stack Developer')), 'Bryen Gatt — AI-Augmented Full-Stack Developer');
 });
 
 test('another project on the port is refused with a clear message', async () => {

@@ -1,7 +1,7 @@
 // Single source for contact details and profile links used across the site.
 export const profile = {
   name: 'Bryen Gatt',
-  role: 'Full-Stack Developer',
+  role: 'AI-Augmented Full-Stack Developer',
   email: 'PHTMGatt@gmail.com',
   github: 'https://github.com/PHTMGatt',
   githubHandle: 'github.com/PHTMGatt',

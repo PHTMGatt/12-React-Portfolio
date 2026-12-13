@@ -38,15 +38,15 @@ export const caseStudies = [
     title: 'Fairway Finder',
     tagline: 'A golf trip planner that puts courses, routes, weather and handicaps in one app.',
     image: fairwayFinderArt,
-    role: 'Primary developer on a five-person team.',
+    role: 'Primary developer on a five-person project.',
     stack: ['React', 'TypeScript', 'Apollo GraphQL', 'Node.js', 'Express', 'MongoDB', 'JWT', 'Google Maps API'],
     links: [
       { label: 'Source on GitHub', href: 'https://github.com/PHTMGatt/Fairway-Finder', primary: true },
       { label: 'Live site', href: 'https://fairway-finder.onrender.com' },
     ],
     highlights: [
-      { value: '3', label: 'third-party APIs behind one GraphQL back-end' },
-      { value: '5', label: 'person team, as primary developer' },
+      { value: '3', label: 'provider integrations for tee data, maps and weather' },
+      { value: '5', label: 'people on the project; I am the primary developer' },
       { value: 'JWT', label: 'auth with instant, reload-free UI updates' },
     ],
   },
@@ -77,14 +77,14 @@ export const caseStudies = [
     role: 'Designed and built all three projects: two bots and the installer that sets them up as services.',
     stack: ['Node.js', 'discord.js', 'Clash of Clans API', 'systemd', 'Raspberry Pi'],
     links: [
-      { label: 'War Oracle on GitHub', href: 'https://github.com/PHTMGatt/War-Oracle-Bot', primary: true },
+      { label: 'War Oracle on GitHub', href: 'https://github.com/PHTMGatt/Clash-Commander-Bot', primary: true },
       { label: 'Legacy Bot on GitHub', href: 'https://github.com/PHTMGatt/Discord-Legacy-Bot' },
       { label: 'raspbi-pilot on GitHub', href: 'https://github.com/PHTMGatt/raspbi-pilot' },
     ],
     highlights: [
       { value: '2', label: 'independent Discord bots, each with its own systemd service' },
-      { value: '1×', label: 'each alert fires once per condition, per war' },
-      { value: '0', label: 'destructive permissions requested' },
+      { value: '1×', label: 'each alert threshold fires once per war, unless the bot restarts' },
+      { value: '4', label: 'moderator commands that check Discord permissions before they run' },
     ],
   },
 ];
