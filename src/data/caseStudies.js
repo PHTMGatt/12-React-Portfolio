@@ -82,7 +82,7 @@ export const caseStudies = [
       { label: 'raspbi-pilot on GitHub', href: 'https://github.com/PHTMGatt/raspbi-pilot' },
     ],
     highlights: [
-      { value: '2', label: 'independent Discord bots, each with its own systemd service' },
+      { value: '2', label: 'independent Discord bots; the installer defines a systemd service for each' },
       { value: '1×', label: 'each alert threshold fires once per war, unless the bot restarts' },
       { value: '4', label: 'moderator commands that check Discord permissions before they run' },
     ],

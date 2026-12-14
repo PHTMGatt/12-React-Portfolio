@@ -12,7 +12,7 @@ const summary =
   'Full-stack developer working in React, Node.js and TypeScript. I set the direction and run AI coding agents in parallel to ship faster. Nothing goes live until tests pass, CI is green, and I sign off. I built Zombies Hub as a solo project and I am the primary developer on the five-person Fairway Finder project. I also lead and train a kitchen team, and have for more than a decade.';
 
 const skills = [
-  { label: 'Languages', items: 'JavaScript (ES6+), TypeScript, Python, SQL, HTML5/CSS3' },
+  { label: 'Languages', items: 'JavaScript (ES6+), TypeScript, SQL, HTML5/CSS3, Python (some)' },
   { label: 'Frontend', items: 'React (hooks, state management), React Router, responsive UI/UX' },
   { label: 'Backend', items: 'Node.js, Express.js, REST APIs, GraphQL (Apollo)' },
   { label: 'Databases', items: 'MongoDB/Atlas, PostgreSQL' },
