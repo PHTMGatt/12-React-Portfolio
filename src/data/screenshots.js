@@ -44,4 +44,21 @@ export const screenshots = {
   portfolio: artwork('Portfolio.png'),
 };
 
-export const screenshotFor = (id) => screenshots[id] ?? null;
+// Held back from their cards: each of these pictures shows people, data or
+// features the project does not have. The card shows its plain summary instead.
+// The files stay, because repository READMEs load them by name. Take an id off
+// this list only when a real capture has replaced its picture.
+export const withheld = new Set([
+  'mern-book-search', // category and year filters
+  'candidate-search', // invented people and numbers
+  'weather-app', // pressure and visibility readings
+  'ci-cd-quiz', // login and API tests (shares the Tech Quiz picture)
+  'tech-quiz-tests', // login and API tests
+  'banking-system', // a transactions view
+  'war-oracle', // roster buttons and a top-performers table
+  'clash-commander', // commands that were never built
+  'raspbi-pilot', // four pm2 processes; the installer sets up two systemd services
+  'captain-hook', // old name, pull request and issue alerts
+]);
+
+export const screenshotFor = (id) => (withheld.has(id) ? null : screenshots[id] ?? null);

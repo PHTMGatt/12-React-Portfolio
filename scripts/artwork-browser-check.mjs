@@ -10,6 +10,12 @@ const viewports = [
   { name: 'mobile', width: 390, height: 844 },
 ];
 
+// Cards whose pictures are withheld (src/data/screenshots.js): they show the plain summary.
+const textCards = new Set([
+  'MERN Book Search Engine', 'Candidate Search', 'Weather Dashboard', 'CI/CD Tech Quiz', 'Tech Quiz Test Suite',
+  'Python Banking System', 'War Oracle', 'Clash Commander', 'raspbi-pilot', 'Discord Legacy Bot',
+]);
+
 const browser = await chromium.launch({ headless: true }).catch(() =>
   chromium.launch({ headless: true, channel: 'chrome' })
 );
@@ -97,6 +103,11 @@ try {
       const card = cards.nth(index);
       const title = (await card.locator('.project-card__title').textContent())?.trim() || `project ${index + 1}`;
       await card.scrollIntoViewIfNeeded();
+      if (textCards.has(title)) {
+        assert.equal(await card.locator('.project-fallback').count(), 1, `${title} shows its plain summary`);
+        assert.equal(await card.locator('.project-shot').count(), 0, `${title} must not show its withheld picture`);
+        continue;
+      }
       assert.equal(await card.locator('.project-fallback').count(), 0, `${title} must not render a fallback panel`);
       assert.equal(await card.locator('.project-shot').count(), 1, `${title} must render exactly one project image`);
       const metrics = await assertDecodedImage(page, card.locator('.project-shot'), `${title} card artwork`);
@@ -112,6 +123,7 @@ try {
     for (let index = 0; index < cardCount; index += 1) {
       const card = page.locator('.work-grid:not(.archive__grid) .project-card').nth(index);
       const title = (await card.locator('.project-card__title').textContent())?.trim() || `project ${index + 1}`;
+      if (textCards.has(title)) continue;
       await assertDecodedImage(page, card.locator('.project-shot'), `${title} card artwork screenshot gate`);
     }
     await page.screenshot({
