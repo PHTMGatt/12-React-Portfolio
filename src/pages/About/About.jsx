@@ -24,7 +24,7 @@ const capabilities = [
   {
     icon: Bot,
     title: 'Automation & delivery',
-    body: 'Discord bots, webhooks and multi-service runtimes, shipped through GitHub Actions CI to Render or a Raspberry Pi.',
+    body: 'Discord bots and webhooks, web apps shipped through GitHub Actions CI to Render, and a Raspberry Pi installer.',
     tags: ['discord.js', 'Webhooks', 'GitHub Actions', 'Render'],
   },
 ];
@@ -178,13 +178,17 @@ const About = () => {
         <div className="about__story">
           <p className="eyebrow">About me</p>
           <h2 id="about-title" className="section-title">
-            Twelve years of high-pressure teamwork, now pointed at software
+            More than a decade of high-pressure teamwork, pointed at software
           </h2>
           <p>
-            Before development, I spent more than a decade as a kitchen lead and team supervisor: running service
-            against hard deadlines, training new team members, and earning multiple promotions for reliability and
-            ownership. Those habits carry straight into engineering. I plan the work, communicate early and ship on
-            time without cutting corners.
+            Alongside development, I have spent more than a decade as a kitchen lead and team supervisor, and I
+            still am one: running service against hard deadlines, training new team members, and earning multiple
+            promotions for reliability and ownership. Those habits carry straight into engineering. I plan the work,
+            communicate early and ship on time without cutting corners.
+          </p>
+          <p>
+            I set the direction and run AI coding agents in parallel to ship faster. Nothing goes live until tests
+            pass, CI is green, and I sign off.
           </p>
           <p>
             I bring a game-design mindset to everything I make: exploring ideas, refining interactions and adding the

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { Menu, Moon, Sun, X } from 'lucide-react';
+import { profile } from '../../data/profile';
 import './Nav.css';
 
 const links = [
@@ -65,7 +66,7 @@ const Nav = ({ theme, toggleTheme }) => {
           </span>
           <span className="site-nav__name">
             Bryen Gatt
-            <span className="site-nav__role">Full-Stack Developer</span>
+            <span className="site-nav__role">{profile.role}</span>
           </span>
           <span className="sr-only">, home</span>
         </Link>

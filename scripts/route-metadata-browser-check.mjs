@@ -41,7 +41,7 @@ try {
     assert.equal(await page.locator('link[rel="canonical"]').getAttribute('href'), null);
     assert.equal(await page.locator('meta[name="robots"]').getAttribute('content'), 'noindex, nofollow');
     await page.getByRole('link', { name: 'Back home' }).click();
-    await page.waitForFunction(() => document.title === 'Bryen Gatt — Full-Stack Developer');
+    await page.waitForFunction(() => document.title === 'Bryen Gatt — AI-Augmented Full-Stack Developer');
     assert.equal(await page.locator('link[rel="canonical"]').getAttribute('href'), `${origin}/`);
     assert.equal(await page.locator('meta[name="robots"]').getAttribute('content'), 'index, follow');
     assert.deepEqual(errors, []);

@@ -11,7 +11,7 @@ export default function usePageTitle(title) {
     import('../data/pageMetadata').then(({ metadataForPath }) => {
       if (!current) return;
       const metadata = metadataForPath(pathname);
-      const pageTitle = metadata?.title || (title ? `${title} — Bryen Gatt` : 'Bryen Gatt — Full-Stack Developer');
+      const pageTitle = metadata?.title || (title ? `${title} — Bryen Gatt` : 'Bryen Gatt — AI-Augmented Full-Stack Developer');
       document.title = pageTitle;
       const values = {
         'meta[name="description"]': metadata?.description || 'The requested page could not be found.',

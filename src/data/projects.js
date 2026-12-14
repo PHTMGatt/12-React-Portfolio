@@ -53,15 +53,17 @@ export const projects = [
     image: screenshotFor('mithrandir'),
     links: {},
     caseStudy: 'mithrandir',
+    status: 'paused',
+    statusNote: 'Parked: its workflow now runs directly in Claude Code.',
   },
   {
     id: 'war-oracle',
     title: 'War Oracle',
-    summary: 'Clash of Clans war-intelligence bot with live status and deduplicated, threshold-based alerts.',
+    summary: 'Clash of Clans war-intelligence bot with live status and threshold-based alerts.',
     category: 'automation',
     stack: ['Node.js', 'discord.js', 'CoC API'],
     image: screenshotFor('war-oracle'),
-    links: { repo: 'https://github.com/PHTMGatt/War-Oracle-Bot' },
+    links: { repo: 'https://github.com/PHTMGatt/Clash-Commander-Bot' },
     caseStudy: 'clash-automation',
   },
   {
@@ -71,10 +73,8 @@ export const projects = [
     category: 'automation',
     stack: ['Node.js', 'discord.js', 'Slash commands'],
     image: screenshotFor('clash-commander'),
-    // The Clash-Commander-Bot repository no longer exists on GitHub (404), so there is no link.
-    links: {},
+    links: { repo: 'https://github.com/PHTMGatt/Clash-Commander-Bot/commit/b01ad6eb4e51eb42d5fafcbc5568acda5b544b88' },
     // Archived concept: the suite's case study covers War Oracle, so no case-study badge here.
-    sourceRemoved: true,
     status: 'inactive',
   },
   {
@@ -131,7 +131,7 @@ export const projects = [
   {
     id: 'candidate-search',
     title: 'Candidate Search',
-    summary: 'GitHub candidate browser with saved candidates, pagination and light and dark themes.',
+    summary: 'GitHub candidate browser with filters, sorting, grid and list views, and saved candidates.',
     category: 'frontend',
     stack: ['React', 'TypeScript', 'GitHub API'],
     image: screenshotFor('candidate-search'),
@@ -174,7 +174,7 @@ export const projects = [
   {
     id: 'tech-quiz-tests',
     title: 'Tech Quiz Test Suite',
-    summary: 'Cypress component and end-to-end coverage for quiz start, question flow, scoring and restart.',
+    summary: 'Cypress component and end-to-end coverage for quiz start, question flow, completion and restart.',
     category: 'testing',
     stack: ['Cypress', 'React', 'Node.js'],
     image: screenshotFor('tech-quiz-tests'),
@@ -187,7 +187,7 @@ export const projects = [
   {
     id: 'banking-system',
     title: 'Python Banking System',
-    summary: 'Object-oriented CLI bank with validated login, transfers and overdraft protection.',
+    summary: 'Object-oriented CLI bank with input checks, transfers and overdraft limits.',
     category: 'backend',
     stack: ['Python', 'OOP'],
     image: screenshotFor('banking-system'),

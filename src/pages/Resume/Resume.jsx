@@ -9,14 +9,15 @@ const PORTFOLIO_URL = 'https://one2-react-portfolio.onrender.com';
 
 // Résumé content lives here once and feeds both the page and the PDF.
 const summary =
-  'Full-stack developer focused on building clean, fast, user-focused web applications with React, Node and modern JavaScript tools. Experienced with REST and GraphQL APIs, databases and CI/CD pipelines. Comfortable taking clear goals, working independently and shipping reliable features quickly to help teams deliver impactful products.';
+  'Full-stack developer working in React, Node.js and TypeScript. I set the direction and run AI coding agents in parallel to ship faster. Nothing goes live until tests pass, CI is green, and I sign off. I built Zombies Hub as a solo project and I am the primary developer on the five-person Fairway Finder project. I also lead and train a kitchen team, and have for more than a decade.';
 
 const skills = [
-  { label: 'Languages', items: 'JavaScript (ES6+), TypeScript, Python, SQL, HTML5/CSS3' },
+  { label: 'Languages', items: 'JavaScript (ES6+), TypeScript, SQL, HTML5/CSS3, Python (some)' },
   { label: 'Frontend', items: 'React (hooks, state management), React Router, responsive UI/UX' },
   { label: 'Backend', items: 'Node.js, Express.js, REST APIs, GraphQL (Apollo)' },
   { label: 'Databases', items: 'MongoDB/Atlas, PostgreSQL' },
   { label: 'DevOps & Tools', items: 'Git/GitHub, CI/CD (GitHub Actions), ESLint, Render' },
+  { label: 'AI tooling', items: 'Claude Code, Codex, parallel coding agents gated by tests, CI and my own review' },
   { label: 'Game & Design', items: 'Unity (basics), Unreal Engine (basics), Blender' },
 ];
 
@@ -33,33 +34,33 @@ const projects = [
     name: 'Zombies Hub 2.0',
     url: 'https://zombies-hub-2-0.onrender.com/',
     description:
-      'Consolidated seven separate guide sites into one React application with internal routing, scoped per-map styling and CI-gated Render deploys.',
+      'Integrated seven Easter Egg guides in one React app with per-map styling and CI-gated Render deploys.',
   },
   {
     name: 'Fairway Finder',
     url: 'https://fairway-finder.onrender.com',
     description:
-      'Primary developer on a five-person team: MERN + GraphQL golf trip planner with course search, route maps, forecasts and handicap tracking.',
+      'Primary developer on a five-person project: MERN + GraphQL golf trip planner with course search, route maps, forecasts and handicap tracking.',
   },
   {
     name: 'Clash of Clans Discord Suite',
-    url: 'https://github.com/PHTMGatt/War-Oracle-Bot',
+    url: 'https://github.com/PHTMGatt/Clash-Commander-Bot',
     description:
-      'War-intelligence and server-operations bots with deduplicated alerts, run together under one lightweight Node supervisor.',
+      'Built war alerts that fire once per threshold while the bot stays running, and a Raspberry Pi installer with separate systemd services for both bots.',
   },
   {
-    name: 'Daily Bytes',
+    name: 'The Daily Bytes',
     url: 'https://the-daily-bytes-o4jo.onrender.com',
-    description: 'Dynamic news feed app with React and REST API integration.',
+    description: 'Maintain a fork of a teammate’s news dashboard (n6dd’s The-Daily-Bytes) with a 15-minute cache, RSS fallback and reader accounts backed by the native MongoDB driver.',
   },
 ];
 
 const experience = {
   title: 'Kitchen Lead / Team Supervisor',
-  dates: '2013–2025',
+  dates: '2013–Present',
   points: [
-    'Led daily operations and a small team in a fast-paced, high-pressure environment with strict deadlines.',
-    'Trained and mentored new team members, improving consistency, efficiency and collaboration.',
+    'Lead daily operations and a small team in a fast-paced, high-pressure environment with strict deadlines.',
+    'Train and mentor new team members to keep service consistent and efficient.',
     'Promoted multiple times for reliability, ownership and execution under pressure.',
     'Built strong problem-solving, time-management and communication skills that carry directly into engineering work.',
   ],
