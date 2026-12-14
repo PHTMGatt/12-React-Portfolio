@@ -24,7 +24,7 @@ const capabilities = [
   {
     icon: Bot,
     title: 'Automation & delivery',
-    body: 'Discord bots, webhooks and multi-service runtimes, shipped through GitHub Actions CI to Render, plus a Raspberry Pi installer.',
+    body: 'Discord bots and webhooks, web apps shipped through GitHub Actions CI to Render, and a Raspberry Pi installer.',
     tags: ['discord.js', 'Webhooks', 'GitHub Actions', 'Render'],
   },
 ];

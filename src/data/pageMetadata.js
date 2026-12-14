@@ -12,7 +12,7 @@ export const pageMetadata = {
   },
   '/work/zombies-hub-2': {
     title: 'Zombies Hub 2.0 case study — Bryen Gatt',
-    description: 'Seven separate guide sites rebuilt as one fast, unified React application. A project case study by Bryen Gatt.',
+    description: 'Six separate guide sites and a new Shadows of Evil guide, in one fast React app. A project case study by Bryen Gatt.',
   },
   '/work/fairway-finder': {
     title: 'Fairway Finder case study — Bryen Gatt',

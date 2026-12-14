@@ -131,7 +131,7 @@ export const projects = [
   {
     id: 'candidate-search',
     title: 'Candidate Search',
-    summary: 'GitHub candidate browser with saved candidates, pagination and light and dark themes.',
+    summary: 'GitHub candidate browser with filters, sorting, grid and list views, and saved candidates.',
     category: 'frontend',
     stack: ['React', 'TypeScript', 'GitHub API'],
     image: screenshotFor('candidate-search'),
@@ -174,7 +174,7 @@ export const projects = [
   {
     id: 'tech-quiz-tests',
     title: 'Tech Quiz Test Suite',
-    summary: 'Cypress component and end-to-end coverage for quiz start, question flow, scoring and restart.',
+    summary: 'Cypress component and end-to-end coverage for quiz start, question flow, completion and restart.',
     category: 'testing',
     stack: ['Cypress', 'React', 'Node.js'],
     image: screenshotFor('tech-quiz-tests'),
@@ -187,7 +187,7 @@ export const projects = [
   {
     id: 'banking-system',
     title: 'Python Banking System',
-    summary: 'Object-oriented CLI bank with validated login, transfers and overdraft protection.',
+    summary: 'Object-oriented CLI bank with input checks, transfers and overdraft limits.',
     category: 'backend',
     stack: ['Python', 'OOP'],
     image: screenshotFor('banking-system'),

@@ -9,7 +9,7 @@ const categoryLabel = (id) => categories.find((c) => c.id === id)?.label ?? id;
 
 const statusLabels = {
   legacy: { text: 'Legacy', title: 'Finished coursework project; no longer actively developed' },
-  paused: { text: 'Paused', title: 'Development is on hold; source remains on GitHub' },
+  paused: { text: 'Paused', title: 'Development is on hold' },
   inactive: { text: 'Inactive', title: 'Not currently running' },
 };
 

@@ -17,7 +17,7 @@ export const caseStudies = [
     featured: true,
     kicker: 'Front-end architecture · CI/CD',
     title: 'Zombies Hub 2.0',
-    tagline: 'Seven separate guide sites rebuilt as one fast, unified React application.',
+    tagline: 'Six separate guide sites and a new Shadows of Evil guide, in one fast React app.',
     image: zombiesHubArt,
     role: 'Solo project: architecture, UI, content, CI and deployment.',
     stack: ['React', 'Vite', 'React Router', 'GitHub Actions', 'Render'],
