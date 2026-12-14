@@ -84,7 +84,7 @@ Other routes: **no full ribbon.** The Work page and case studies get a short sta
 
 Needs a real Zombies Hub 2.0 capture set first (home, map select, one guide; desktop + mobile).
 - Layers are offset in CSS 3D (`perspective`, `translateZ`); there's no 3D runtime.
-- On scroll they fan out to show that one app replaces seven sites, then settle into a grid.
+- On scroll they fan out to show that one app brings together seven map guides, then settle into a grid.
 - A "before" strip shows the real 1.0 screenshots.
 - Until the 2.0 captures exist, the current text fallback stays. No faked layers.
 

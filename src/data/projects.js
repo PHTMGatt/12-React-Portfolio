@@ -1,8 +1,9 @@
 // Project content for the Work page. Descriptions are drawn from each
 // project's own README so the portfolio stays factual.
 //
-// `image` is a real screenshot from ./screenshots.js, or null. Null renders an
-// honest typographic summary (title, stack, one-line description) instead.
+// `image` comes from ./screenshots.js, or null. Many are artwork, not captures,
+// so check one before calling it a screenshot. Null renders a typographic
+// summary (title, stack, one-line description) instead.
 // `status` is 'legacy' for finished coursework that is no longer developed,
 // 'paused' for projects on hold, and 'inactive' for projects that are retired
 // or not currently running. An optional `statusNote` says why, on the card.
@@ -21,7 +22,7 @@ export const categories = [
 
 // Case studies live in ./caseStudies.js (summaries) and ./caseStudyStories.js
 // (long-form text, case-study route only). Re-exported here for the Work page.
-export { caseStudies } from './caseStudies';
+export { caseStudies, listedCaseStudies } from './caseStudies';
 
 export const projects = [
   {
@@ -45,6 +46,16 @@ export const projects = [
     caseStudy: 'fairway-finder',
   },
   {
+    id: 'daily-bytes',
+    title: 'The Daily Bytes',
+    summary: 'Gaming and tech news dashboard with a server-side news proxy, MongoDB reader accounts and saved articles.',
+    category: 'full-stack',
+    stack: ['React', 'Vite', 'Express', 'MongoDB'],
+    image: screenshotFor('daily-bytes'),
+    links: { repo: 'https://github.com/PHTMGatt/The-Daily-Bytes', live: 'https://the-daily-bytes-o4jo.onrender.com' },
+    caseStudy: 'daily-bytes',
+  },
+  {
     id: 'mithrandir',
     title: 'Mithrandir',
     summary: 'Local command center where one orchestrator chat runs a Claude Code worker per repository.',
@@ -52,7 +63,6 @@ export const projects = [
     stack: ['TypeScript', 'Node.js', 'MongoDB', 'Claude Code'],
     image: screenshotFor('mithrandir'),
     links: {},
-    caseStudy: 'mithrandir',
     status: 'paused',
     statusNote: 'Parked: its workflow now runs directly in Claude Code.',
   },
@@ -101,7 +111,7 @@ export const projects = [
   {
     id: 'mern-book-search',
     title: 'MERN Book Search Engine',
-    summary: 'Google Books search with accounts, JWT auth and a saved reading list over GraphQL.',
+    summary: 'Book search across Google Books and Open Library, with accounts, JWT auth and a saved reading list over GraphQL.',
     category: 'full-stack',
     stack: ['React', 'TypeScript', 'Apollo', 'MongoDB'],
     image: screenshotFor('mern-book-search'),
@@ -111,19 +121,10 @@ export const projects = [
     },
   },
   {
-    id: 'daily-bytes',
-    title: 'The Daily Bytes',
-    summary: 'Gaming and tech news dashboard with a server-side news proxy, MongoDB reader accounts and saved articles.',
-    category: 'full-stack',
-    stack: ['React', 'Vite', 'Express', 'MongoDB'],
-    image: screenshotFor('daily-bytes'),
-    links: { repo: 'https://github.com/PHTMGatt/The-Daily-Bytes', live: 'https://the-daily-bytes-o4jo.onrender.com' },
-  },
-  {
     id: 'kanban-board',
     title: 'Kanban Board',
     summary: 'Three-column Kanban board for creating, editing and moving tasks, with browser-local persistence.',
-    category: 'full-stack',
+    category: 'frontend',
     stack: ['React', 'Node.js', 'Express', 'localStorage'],
     image: screenshotFor('kanban-board'),
     links: { repo: 'https://github.com/PHTMGatt/14-Todo-Board', live: 'https://one4-todo-board.onrender.com' },
@@ -162,7 +163,7 @@ export const projects = [
   {
     id: 'ci-cd-quiz',
     title: 'CI/CD Tech Quiz',
-    summary: 'MERN tech quiz used to practise a real delivery pipeline: Cypress tests on every pull request, and a merge to main deploys to Render.',
+    summary: 'MERN tech quiz used to practice a real delivery pipeline: Cypress tests on every pull request, and a merge to main deploys to Render.',
     category: 'testing',
     stack: ['React', 'TypeScript', 'Node.js', 'GitHub Actions'],
     image: screenshotFor('ci-cd-quiz'),
@@ -206,8 +207,8 @@ export const projects = [
 ];
 
 // The original per-map guides, superseded by Zombies Hub 2.0. Their separate
-// Render deployments are offline, so only the source is linked. Screenshots
-// are real captures taken while the guides were still deployed.
+// Render deployments are offline, so only the source is linked. The
+// pictures show the guides inside Zombies Hub 2.0, not those old sites.
 const legacyGuide = (id, title, summary, repo) => ({
   id,
   title,

@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import sharp from 'sharp';
+import { preview } from 'vite';
 import { access, readdir, readFile } from 'node:fs/promises';
 import { immutableAssets } from './asset-cache-plugin.mjs';
 
@@ -11,7 +12,7 @@ test('built case-study entry points identify the shared project before JavaScrip
   for (const [path, title] of [
     ['work/fairway-finder', 'Fairway Finder case study'],
     ['work/zombies-hub-2', 'Zombies Hub 2.0 case study'],
-    ['work/mithrandir', 'Mithrandir case study'],
+    ['work/daily-bytes', 'The Daily Bytes case study'],
     ['work/clash-automation', 'Clash of Clans Discord Suite case study'],
     ['work', 'Work'], ['resume', 'Resume'], ['contact', 'Contact'],
   ]) {
@@ -34,6 +35,35 @@ test('built case-study entry points identify the shared project before JavaScrip
 });
 
 // Runs after the build above (node:test runs a file's tests in order).
+test('shared page URLs resolve to the canonical entry and missing pages return 404 before JavaScript', async () => {
+  const server = await preview({ build: { outDir: 'artifacts/metadata-test' }, preview: { host: '127.0.0.1', port: 0, open: false } });
+  try {
+    const base = 'http://127.0.0.1:' + server.httpServer.address().port;
+    for (const [alias, target] of [
+      ['/Resume/', '/resume'], ['/work.html?type=automation', '/work?type=automation'],
+      ['/WORK/Fairway-Finder/', '/work/fairway-finder'], ['/index.html', '/'],
+    ]) {
+      const redirect = await fetch(base + alias, { redirect: 'manual' });
+      assert.equal(redirect.status, 308, alias);
+      assert.equal(redirect.headers.get('location'), target);
+      const response = await fetch(base + target);
+      assert.equal(response.status, 200);
+      assert.ok((await response.text()).includes(`rel="canonical" href="https://one2-react-portfolio.onrender.com${target.split('?')[0]}"`));
+    }
+    for (const pathname of ['/no-such-page', '/work/no-such-study', '/404.html']) {
+      const response = await fetch(base + pathname);
+      assert.equal(response.status, 404, pathname);
+      const html = await response.text();
+      assert.match(html, /<title>Page not found — Bryen Gatt<\/title>/);
+      assert.match(html, /name="robots" content="noindex, nofollow"/);
+      assert.doesNotMatch(html, /rel="canonical" href=/);
+      assert.match(html, /type="module"[^>]+src="\/assets\//);
+    }
+  } finally {
+    await server.close();
+  }
+});
+
 test('built entry points start their own page, font and opening image downloads early', async () => {
   const out = 'artifacts/metadata-test';
   const built = async (url) => access(`${out}${decodeURI(url)}`).then(() => true, () => false);
@@ -44,7 +74,7 @@ test('built entry points start their own page, font and opening image downloads 
     ['work.html', 'Portfolio', /Zombies%20Hub\.png/],
     ['work/zombies-hub-2.html', 'CaseStudy', /Zombies%20Hub\.png/],
     ['work/fairway-finder.html', 'CaseStudy', /Fairway%20Finder\.png/],
-    ['work/mithrandir.html', 'CaseStudy', /Mithrandir\.png/],
+    ['work/daily-bytes.html', 'CaseStudy', /Daily(%20| )Bytes\.png/],
     ['work/clash-automation.html', 'CaseStudy', /Clash%20Suite\.webp/],
     ['resume.html', 'Resume', null],
     ['contact.html', 'Contact', null],
@@ -76,9 +106,7 @@ test('built entry points start their own page, font and opening image downloads 
     for (const url of [...fonts, ...scripts, ...styles, ...candidates]) assert.ok(await built(url), `${file} points at a built file: ${url}`);
   }
 
-  const headers = await readFile(`${out}/_headers`, 'utf8');
-  assert.match(headers, /^\/assets\/\*\r?\n {2}Cache-Control: public, max-age=31536000, immutable$/m, 'Netlify caches fingerprinted assets for a year');
-  assert.ok(headers.includes(immutableAssets), 'Netlify and the Render preview server send the same asset cache rule');
+  assert.equal(immutableAssets, 'public, max-age=31536000, immutable', 'the Render preview server caches fingerprinted assets for a year');
   for (const file of await readdir(`${out}/assets`)) {
     assert.match(file, /-[\w-]{8}\.\w+$/, `${file} must be fingerprinted to be cached as immutable`);
   }

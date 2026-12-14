@@ -1,9 +1,9 @@
-import { Link, useSearchParams } from 'react-router-dom';
-import { ArrowRight, Archive, Info } from 'lucide-react';
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
+import { ArrowRight, Archive, Info } from '../../components/Icon/icons';
 import ProjectCard from '../../components/ProjectCard/ProjectCard';
 import ProjectImage from '../../components/ProjectImage/ProjectImage';
 import { studyTileSizes } from '../../data/imageSizes';
-import { archivedProjects, caseStudies, categories, projects } from '../../data/projects';
+import { archivedProjects, categories, listedCaseStudies, projects } from '../../data/projects';
 import usePageTitle from '../../hooks/usePageTitle';
 import './Portfolio.css';
 
@@ -11,13 +11,20 @@ const countFor = (id) => (id === 'all' ? projects.length : projects.filter((p) =
 
 const Portfolio = () => {
   usePageTitle('Work');
-  const [params, setParams] = useSearchParams();
+  const [params] = useSearchParams();
+  const navigate = useNavigate();
+  const { hash } = useLocation();
   const requested = params.get('type');
   const active = categories.some((c) => c.id === requested) ? requested : 'all';
   const visible = active === 'all' ? projects : projects.filter((p) => p.category === active);
+  const workReturn = (id) => ({
+    search: active === 'all' ? '' : `?type=${active}`,
+    hash: `#${id}`,
+  });
 
   const selectCategory = (id) => {
-    setParams(id === 'all' ? {} : { type: id }, { replace: true, preventScrollReset: true });
+    navigate({ search: id === 'all' ? '' : '?type=' + id, hash: hash === '#all-title' ? hash : '' },
+      { replace: true, preventScrollReset: true });
   };
 
   return (
@@ -26,8 +33,8 @@ const Portfolio = () => {
         <p className="eyebrow">Work</p>
         <h1 className="page-title">Things I’ve designed, built and shipped</h1>
         <p className="section-lede work__lede">
-          Full-stack apps, APIs, automation and systems work. Start with the case studies for the full story, or
-          filter the complete list below.
+          Full-stack apps, APIs, automation and systems work. Start with the case studies for the full story, or{' '}
+          <a href="#all-title">filter the complete list</a>.
         </p>
       </header>
 
@@ -36,8 +43,9 @@ const Portfolio = () => {
           Case studies
         </h2>
         <div className="study-tiles">
-          {caseStudies.map((study, index) => (
-            <Link key={study.slug} to={`/work/${study.slug}`} className="study-tile">
+          {listedCaseStudies.map((study, index) => (
+            <Link key={study.slug} to={`/work/${study.slug}`} className="study-tile"
+              state={{ workReturn: workReturn(`study-${study.slug}`) }}>
               <div className="study-tile__media">
                 {/* The first tile is the largest thing on screen when the page
                     opens, so it loads straight away instead of lazily. */}
@@ -53,7 +61,7 @@ const Portfolio = () => {
               </div>
               <div className="study-tile__body">
                 <p className="study-tile__kicker">{study.kicker}</p>
-                <h3>{study.title}</h3>
+                <h3 id={`study-${study.slug}`} tabIndex={-1} data-route-fragment="">{study.title}</h3>
                 <p>{study.tagline}</p>
                 <span className="text-link">
                   Read case study <ArrowRight size={16} aria-hidden="true" />
@@ -66,7 +74,7 @@ const Portfolio = () => {
 
       <section className="container work__all" aria-labelledby="all-title">
         <div className="work__toolbar">
-          <h2 id="all-title" className="work__subheading">
+          <h2 id="all-title" tabIndex={-1} className="work__subheading">
             All projects
           </h2>
           <div className="filter-group" role="group" aria-label="Filter projects by type">
@@ -91,7 +99,8 @@ const Portfolio = () => {
 
         <div className="work-grid">
           {visible.map((project) => (
-            <ProjectCard key={project.id} project={project} />
+            <ProjectCard key={project.id} project={project}
+              workReturn={project.caseStudy ? workReturn(`project-${project.id}`) : undefined} />
           ))}
         </div>
 
@@ -112,7 +121,7 @@ const Portfolio = () => {
             <p>
               Before Zombies Hub 2.0, each map guide was its own React app and Render service. Those deployments are
               now offline because 2.0 merged them into one application, but the source and history remain on GitHub.
-              The screenshots below were captured while they were still live.
+              The pictures below show these guides inside Zombies Hub 2.0, not the old standalone sites.
             </p>
             <div className="work-grid archive__grid">
               {archivedProjects.map((project) => (

@@ -12,15 +12,15 @@ export const pageMetadata = {
   },
   '/work/zombies-hub-2': {
     title: 'Zombies Hub 2.0 case study — Bryen Gatt',
-    description: 'Six separate guide sites and a new Shadows of Evil guide, in one fast React app. A project case study by Bryen Gatt.',
+    description: 'Seven dedicated Easter Egg guides share one React app, router and deployment. A project case study by Bryen Gatt.',
   },
   '/work/fairway-finder': {
     title: 'Fairway Finder case study — Bryen Gatt',
     description: 'A golf trip planner that puts courses, routes, weather and handicaps in one app. A full-stack project case study by Bryen Gatt.',
   },
-  '/work/mithrandir': {
-    title: 'Mithrandir case study — Bryen Gatt',
-    description: 'A local command center where one orchestrator chat dispatches isolated Claude Code workers, one per repository. A systems project case study by Bryen Gatt.',
+  '/work/daily-bytes': {
+    title: 'The Daily Bytes case study — Bryen Gatt',
+    description: 'A gaming and tech news dashboard with a server-side news proxy, MongoDB reader accounts and a one-click demo. A full-stack project case study by Bryen Gatt.',
   },
   '/work/clash-automation': {
     title: 'Clash of Clans Discord Suite case study — Bryen Gatt',

@@ -54,3 +54,11 @@ test('current resume fits one page with no overlapping inline text', async () =>
     if (line.y === previous.y) assert(line.x >= previous.right + 4, `Overlapping inline text: ${line.text}`);
   }
 });
+
+test('downloaded resume names its owner in the file properties', async () => {
+  // Applicant systems, browser tabs and screen readers show these; without them the file is "untitled".
+  const { output } = await downloadResume();
+  assert.match(output, new RegExp(`/Title \\(${profile.name} - Resume\\)`));
+  assert.match(output, new RegExp(`/Author \\(${profile.name}\\)`));
+  assert.match(output, /\/Lang \(en-US\)/);
+});

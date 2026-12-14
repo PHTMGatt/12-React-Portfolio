@@ -8,7 +8,7 @@
 // carries only these four, not the whole Work library (see screenshots.js).
 import zombiesHubArt from '../assets/photos/generated/Zombies Hub.png.js';
 import fairwayFinderArt from '../assets/photos/generated/Fairway Finder.png.js';
-import mithrandirArt from '../assets/photos/generated/Mithrandir.png.js';
+import dailyBytesArt from '../assets/photos/generated/Daily Bytes.png.js';
 import clashSuiteArt from '../assets/photos/generated/Clash Suite.webp.js';
 
 export const caseStudies = [
@@ -17,8 +17,9 @@ export const caseStudies = [
     featured: true,
     kicker: 'Front-end architecture · CI/CD',
     title: 'Zombies Hub 2.0',
-    tagline: 'Six separate guide sites and a new Shadows of Evil guide, in one fast React app.',
+    tagline: 'Seven dedicated Easter Egg guides share one React app, router and deployment.',
     image: zombiesHubArt,
+    imageAlt: 'Zombies Hub home page with featured guide cards for Origins, Revelations and Mob of the Dead.',
     role: 'Solo project: architecture, UI, content, CI and deployment.',
     stack: ['React', 'Vite', 'React Router', 'GitHub Actions', 'Render'],
     links: [
@@ -38,6 +39,7 @@ export const caseStudies = [
     title: 'Fairway Finder',
     tagline: 'A golf trip planner that puts courses, routes, weather and handicaps in one app.',
     image: fairwayFinderArt,
+    imageAlt: 'Fairway Finder home page with a Start a Round button and a link to see a sample round.',
     role: 'Primary developer on a five-person project.',
     stack: ['React', 'TypeScript', 'Apollo GraphQL', 'Node.js', 'Express', 'MongoDB', 'JWT', 'Google Maps API'],
     links: [
@@ -51,21 +53,23 @@ export const caseStudies = [
     ],
   },
   {
-    slug: 'mithrandir',
+    slug: 'daily-bytes',
     featured: true,
-    kicker: 'AI orchestration · Personal command center',
-    title: 'Mithrandir',
-    tagline: 'My personal AI command center: one chat that runs Claude Code across every project, remembers what matters in MongoDB and works inside my usage limits.',
-    image: mithrandirArt,
-    role: 'Sole designer and builder: architecture, orchestration, memory model and interface, built with Claude Code. Currently parked.',
-    stack: ['React', 'TypeScript', 'Node.js', 'Claude Code', 'MongoDB Atlas', 'CircleCI', 'MCP'],
-    // The repository is private, so there is no public link to offer.
-    links: [],
-    sourceNote: 'The source code is in a private repository.',
+    kicker: 'Full-stack · React + Express',
+    title: 'The Daily Bytes',
+    tagline: 'A gaming and tech news dashboard with a server-side news proxy, MongoDB reader accounts and a one-click demo.',
+    image: dailyBytesArt,
+    imageAlt: 'Gaming news dashboard with game and topic filters above a lead GTA 6 story.',
+    role: 'Maintainer of this fork of a teammate’s project, n6dd’s The-Daily-Bytes, which keeps the original author’s commits in its history.',
+    stack: ['React', 'TypeScript', 'Vite', 'Express', 'MongoDB Atlas', 'Mediastack', 'Render'],
+    links: [
+      { label: 'Source on GitHub', href: 'https://github.com/PHTMGatt/The-Daily-Bytes', primary: true },
+      { label: 'Live site', href: 'https://the-daily-bytes-o4jo.onrender.com' },
+    ],
     highlights: [
-      { value: '1 chat', label: 'orchestrating an isolated Claude Code worker per repository' },
-      { value: '5h · 7d', label: 'real usage readings that schedule work around the limits' },
-      { value: 'α → β', label: 'session rollover: a long chat hands off to a fresh session and keeps going' },
+      { value: '15 min', label: 'bounded news cache, with a stale-cache fallback' },
+      { value: 'RSS', label: 'free feed fallback when the news API is rate limited or empty' },
+      { value: '0', label: 'provider keys in the browser: every call goes through the server' },
     ],
   },
   {
@@ -74,6 +78,7 @@ export const caseStudies = [
     title: 'Clash of Clans Discord Suite',
     tagline: 'War intelligence and server operations bots, each designed to run as its own service.',
     image: clashSuiteArt,
+    imageAlt: 'Illustration of Clash of Clans troops outside a fortress beside a server rack bearing the Discord logo.',
     role: 'Designed and built all three projects: two bots and the installer that sets them up as services.',
     stack: ['Node.js', 'discord.js', 'Clash of Clans API', 'systemd', 'Raspberry Pi'],
     links: [
@@ -90,3 +95,4 @@ export const caseStudies = [
 ];
 
 export const featuredCaseStudies = caseStudies.filter((study) => study.featured);
+export const listedCaseStudies = caseStudies.filter((study) => !study.unlisted);

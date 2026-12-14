@@ -8,11 +8,12 @@ const escapeHtml = (value) => value.replace(/&/g, '&amp;').replace(/"/g, '&quot;
 function renderMetadata(html, metadata) {
   return html
     .replace(/<title>[^<]*<\/title>/, `<title>${escapeHtml(metadata.title)}</title>`)
-    .replace(/<link rel="canonical"[^>]*>/, `<link rel="canonical" href="${escapeHtml(metadata.canonical)}" />`)
+    .replace(/<link rel="canonical"[^>]*>/, metadata.canonical
+      ? `<link rel="canonical" href="${escapeHtml(metadata.canonical)}" />` : '<link rel="canonical" />')
     .replace(/<meta\s+(name|property)="(description|og:title|og:description|og:url|twitter:title|twitter:description)"\s+content="[^"]*"\s*\/>/g,
       (_, attribute, name) => {
         const value = name === 'og:url' ? metadata.canonical : name.endsWith('title') ? metadata.title : metadata.description;
-        return `<meta ${attribute}="${name}" content="${escapeHtml(value)}" />`;
+        return value ? `<meta ${attribute}="${name}" content="${escapeHtml(value)}" />` : `<meta ${attribute}="${name}" />`;
       });
 }
 
@@ -72,6 +73,34 @@ export default function routeMetadataPlugin() {
       enabled = config.base === '/';
       root = config.root;
     },
+    configurePreviewServer(server) {
+      if (!enabled) return;
+      const missingPage = path.resolve(root, server.config.build.outDir, '404.html');
+      const serveMissingPage = (req, res, next) => {
+        fs.readFile(missingPage, (error, html) => {
+          if (error) return next(error);
+          res.writeHead(404, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' });
+          res.end(req.method === 'HEAD' ? undefined : html);
+        });
+      };
+      server.middlewares.use((req, res, next) => {
+        if (req.method !== 'GET' && req.method !== 'HEAD') return next();
+        const [pathname] = req.url.split('?');
+        const normalized = decodeURIComponent(pathname).toLowerCase().replace(/\/+$/, '');
+        if (normalized === '/404.html') return serveMissingPage(req, res, next);
+        const route = normalized === '/index.html' ? '/' : normalized.replace(/\.html$/, '') || '/';
+        if (pathname === route || !Object.hasOwn(pageMetadata, route)) return next();
+        res.writeHead(308, { Location: route + req.url.slice(pathname.length) });
+        res.end();
+      });
+
+      // Vite rewrites missing paths to the homepage after checking static files.
+      // Serve the same React app with the missing-page metadata and HTTP status.
+      return () => server.middlewares.use((req, res, next) => {
+        if (req.url !== '/index.html' || req.originalUrl.split('?')[0] === '/') return next();
+        serveMissingPage(req, res, next);
+      });
+    },
     generateBundle: {
       order: 'post',
       handler(_, bundle) {
@@ -79,6 +108,11 @@ export default function routeMetadataPlugin() {
         const entry = bundle['index.html'];
         if (!entry || entry.type !== 'asset') throw new Error('Missing built portfolio entry point');
         const template = String(entry.source);
+        const notFound = renderMetadata(template, {
+          title: 'Page not found — Bryen Gatt', description: 'The requested page could not be found.',
+        }).replace('content="index, follow"', 'content="noindex, nofollow"')
+          .replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/, '');
+        this.emitFile({ type: 'asset', fileName: '404.html', source: notFound });
         const files = Object.values(bundle);
         const normalise = (file) => file.replace(/\\/g, '/');
 

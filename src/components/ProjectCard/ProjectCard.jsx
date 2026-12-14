@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { ArrowUpRight, Lock, PlayCircle } from 'lucide-react';
+import { ArrowUpRight, Lock, PlayCircle } from '../Icon/icons';
 import GithubMark from '../GithubMark/GithubMark';
 import ProjectImage from '../ProjectImage/ProjectImage';
 import { categories } from '../../data/projects';
@@ -13,7 +13,11 @@ const statusLabels = {
   inactive: { text: 'Inactive', title: 'Not currently running' },
 };
 
-const ProjectCard = ({ project }) => {
+// The width the screenshot is shown at in the project grids. A caller that lays
+// the card out differently passes its own.
+const gridImageSizes = '(max-width: 640px) calc(100vw - 2rem), (max-width: 1024px) 45vw, 360px';
+
+const ProjectCard = ({ project, imageSizes = gridImageSizes, workReturn }) => {
   const { title, summary, category, stack, image, links, caseStudy, status, statusNote, sourceRemoved } = project;
   const statusLabel = statusLabels[status];
 
@@ -22,8 +26,8 @@ const ProjectCard = ({ project }) => {
       <div className="project-card__media">
         <ProjectImage
           image={image}
-          alt={`Screenshot of ${title}`}
-          sizes="(max-width: 640px) calc(100vw - 2rem), (max-width: 1024px) 45vw, 360px"
+          alt={`${title} preview`}
+          sizes={imageSizes}
           title={title}
           stack={stack}
           summary={summary}
@@ -40,7 +44,8 @@ const ProjectCard = ({ project }) => {
             </span>
           )}
         </p>
-        <h3 className="project-card__title">{title}</h3>
+        <h3 className="project-card__title" id={workReturn?.hash.slice(1)}
+          tabIndex={workReturn ? -1 : undefined} data-route-fragment={workReturn ? '' : undefined}>{title}</h3>
         <p className="project-card__summary">{summary}</p>
         {statusNote && <p className="project-card__note">{statusNote}</p>}
         <ul className="chip-list" aria-label={`${title} technologies`}>
@@ -88,12 +93,13 @@ const ProjectCard = ({ project }) => {
           <a className="btn btn-ghost btn-sm" href={links.video} target="_blank" rel="noopener noreferrer">
             <PlayCircle size={15} aria-hidden="true" />
             Walkthrough
-            <span className="sr-only">(opens in a new tab)</span>
+            <span className="sr-only"> (opens in a new tab)</span>
           </a>
         )}
         {caseStudy && (
           <Link
             to={`/work/${caseStudy}`}
+            state={workReturn ? { workReturn } : undefined}
             className="btn btn-primary btn-sm project-card__study"
             aria-label={`Read the ${title} case study`}
           >

@@ -212,8 +212,7 @@
 }
 
 @media (max-width: 430px) {
-  /* Hidden from view only: the name still labels the home link for screen
-     readers, since the "BG" mark beside it is decorative. */
+  /* Keep the full name accessible alongside the visible initials. */
   .site-nav__name {
     position: absolute;
     width: 1px;

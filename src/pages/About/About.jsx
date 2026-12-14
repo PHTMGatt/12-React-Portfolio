@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { ArrowRight, Award, Bot, LayoutDashboard, Mail, Server, Users } from 'lucide-react';
+import { ArrowRight, Award, Bot, LayoutDashboard, Mail, Server, Users } from '../../components/Icon/icons';
 import FeaturedStudy from '../../components/FeaturedStudy/FeaturedStudy';
 import { featuredCaseStudies } from '../../data/caseStudies';
 import { portraitSizes } from '../../data/imageSizes';
@@ -125,15 +125,12 @@ const About = () => {
             Projects that show how I think
           </h2>
           <p className="section-lede">
-            Three projects, three different systems problems: consolidating a sprawling front-end, building a
-            full-stack planning product with a team, and a local command center that coordinates Claude Code workers
-            across repositories.
+            Zombies Hub brings seven guides into one app. Fairway Finder helps golfers plan a trip.
+            The Daily Bytes brings gaming and tech news into one feed.
           </p>
         </div>
 
-        {featuredCaseStudies.map((study, index) => (
-          <FeaturedStudy key={study.slug} study={study} index={index} />
-        ))}
+        {featuredCaseStudies.map((study, index) => <FeaturedStudy key={study.slug} study={study} index={index} />)}
 
         <div className="home__more">
           <Link to="/work" className="btn btn-secondary">
@@ -197,7 +194,7 @@ const About = () => {
           <a className="text-link" href={profile.credential} target="_blank" rel="noopener noreferrer">
             View my MSU credential
             <ArrowRight size={16} aria-hidden="true" />
-            <span className="sr-only">(opens in a new tab)</span>
+            <span className="sr-only"> (opens in a new tab)</span>
           </a>
         </div>
 
