@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Check, CheckCircle2, Copy, Loader2, Mail, Send, Sparkles } from 'lucide-react';
+import { Check, CheckCircle2, Copy, Loader2, Mail, Send, Sparkles } from '../../components/Icon/icons';
 import { FaGithub, FaLinkedin, FaDiscord } from 'react-icons/fa';
 import { IoHome } from 'react-icons/io5';
 import {
@@ -39,7 +39,7 @@ const fields = [
   { id: 'message', label: 'Message', type: 'textarea', placeholder: 'Tell me a little about what you have in mind…' },
 ];
 
-const emptyForm = { name: '', email: '', subject: '', message: '', company: '' };
+const emptyForm = { name: '', email: '', subject: '', message: '', hpNote: '' };
 
 const validate = (form) => {
   const errors = {};
@@ -129,8 +129,9 @@ const Contact = () => {
       return;
     }
 
-    // Honeypot: real visitors never see or fill this field.
-    if (form.company) {
+    // Honeypot: real visitors never see this field. Its name must not match anything browsers autofill,
+    // or a real message would be dropped while the form says it was sent.
+    if (form.hpNote) {
       setStatus('sent');
       return;
     }
@@ -177,54 +178,8 @@ const Contact = () => {
           </p>
         </div>
 
-        <aside className="contact__alt" aria-label="Other ways to reach me">
-          <div className="contact__direct surface-card">
-            <p className="contact__direct-label">Prefer email?</p>
-            <div className="contact__email-row">
-              <a href={`mailto:${profile.email}`} className="contact__email">
-                <Mail size={18} aria-hidden="true" />
-                {profile.email}
-              </a>
-              <button type="button" className="icon-btn" onClick={copyEmail} aria-label="Copy email address">
-                {copied ? <Check size={17} aria-hidden="true" /> : <Copy size={17} aria-hidden="true" />}
-              </button>
-              <span className="sr-only" aria-live="polite">
-                {copied ? 'Email address copied' : ''}
-              </span>
-            </div>
-          </div>
-
-          <ul className="contact__links">
-            <li>
-              <a href={profile.linkedin} target="_blank" rel="noopener noreferrer">
-                <FaLinkedin aria-hidden="true" />
-                <span>
-                  LinkedIn<small>Connect professionally</small>
-                </span>
-                <span className="sr-only"> (opens in a new tab)</span>
-              </a>
-            </li>
-            <li>
-              <a href={profile.github} target="_blank" rel="noopener noreferrer">
-                <FaGithub aria-hidden="true" />
-                <span>
-                  GitHub<small>{profile.githubHandle}</small>
-                </span>
-                <span className="sr-only"> (opens in a new tab)</span>
-              </a>
-            </li>
-            <li>
-              <a href={profile.discord} target="_blank" rel="noopener noreferrer">
-                <FaDiscord aria-hidden="true" />
-                <span>
-                  Discord<small>{profile.discordHandle}</small>
-                </span>
-                <span className="sr-only"> (opens in a new tab)</span>
-              </a>
-            </li>
-          </ul>
-        </aside>
-
+        {/* Before the other links, so keyboard and screen reader order matches
+            what phones show. Contact.css places both with grid areas. */}
         <section className="contact__card surface-card" aria-labelledby="contact-form-title">
           {status === 'sent' ? (
             <div className="contact__success" role="status">
@@ -329,8 +284,8 @@ const Contact = () => {
                 })}
 
                 <div className="form-honeypot" aria-hidden="true">
-                  <label htmlFor="company">Company</label>
-                  <input id="company" name="company" tabIndex={-1} autoComplete="off" value={form.company} onChange={handleChange} />
+                  <label htmlFor="hp-note">Leave this empty</label>
+                  <input id="hp-note" name="hpNote" tabIndex={-1} autoComplete="off" value={form.hpNote} onChange={handleChange} />
                 </div>
 
                 {status === 'failed' && (
@@ -359,6 +314,54 @@ const Contact = () => {
             </>
           )}
         </section>
+
+        <aside className="contact__alt" aria-label="Other ways to reach me">
+          <div className="contact__direct surface-card">
+            <p className="contact__direct-label">Prefer email?</p>
+            <div className="contact__email-row">
+              <a href={`mailto:${profile.email}`} className="contact__email">
+                <Mail size={18} aria-hidden="true" />
+                {profile.email}
+              </a>
+              <button type="button" className="icon-btn" onClick={copyEmail} aria-label="Copy email address">
+                {copied ? <Check size={17} aria-hidden="true" /> : <Copy size={17} aria-hidden="true" />}
+              </button>
+              <span className="sr-only" aria-live="polite">
+                {copied ? 'Email address copied' : ''}
+              </span>
+            </div>
+          </div>
+
+          <ul className="contact__links">
+            <li>
+              <a href={profile.linkedin} target="_blank" rel="noopener noreferrer">
+                <FaLinkedin aria-hidden="true" />
+                <span>
+                  LinkedIn<small>Connect professionally</small>
+                </span>
+                <span className="sr-only"> (opens in a new tab)</span>
+              </a>
+            </li>
+            <li>
+              <a href={profile.github} target="_blank" rel="noopener noreferrer">
+                <FaGithub aria-hidden="true" />
+                <span>
+                  GitHub<small>{profile.githubHandle}</small>
+                </span>
+                <span className="sr-only"> (opens in a new tab)</span>
+              </a>
+            </li>
+            <li>
+              <a href={profile.discord} target="_blank" rel="noopener noreferrer">
+                <FaDiscord aria-hidden="true" />
+                <span>
+                  Discord<small>{profile.discordHandle}</small>
+                </span>
+                <span className="sr-only"> (opens in a new tab)</span>
+              </a>
+            </li>
+          </ul>
+        </aside>
       </div>
     </div>
   );

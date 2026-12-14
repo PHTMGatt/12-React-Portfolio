@@ -19,7 +19,7 @@ const routes = [
   '/work?type=automation',
   '/work/zombies-hub-2',
   '/work/fairway-finder',
-  '/work/mithrandir',
+  '/work/daily-bytes',
   '/work/clash-automation',
   '/resume',
   '/contact',
@@ -40,13 +40,27 @@ try {
         viewport: { width: viewport.width, height: viewport.height },
         reducedMotion: 'reduce',
       });
-      await context.addInitScript((value) => localStorage.setItem('theme', value), theme);
+      // The blank page between visits has no storage of its own.
+      await context.addInitScript((value) => {
+        if (location.protocol !== 'about:') localStorage.setItem('theme', value);
+      }, theme);
       await context.route('https://api.emailjs.com/**', (route) => route.fulfill({ status: 200, body: 'OK' }));
+      let quoteRequests = 0;
+      await context.route('https://the-one-api.dev/**', (route) => {
+        quoteRequests += 1;
+        return route.fulfill({
+          status: 200,
+          headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': 'authorization' },
+          json: { docs: [{ dialog: `Test quote ${quoteRequests}` }] },
+        });
+      });
       const page = await context.newPage();
       const errors = [];
       page.on('pageerror', (error) => errors.push(error.message));
       page.on('console', (message) => {
-        if (message.type() === 'error') errors.push(message.text());
+        if (message.type() !== 'error') return;
+        if (message.location().url === base + '/does-not-exist' && /status of 404/.test(message.text())) return;
+        errors.push(message.text());
       });
 
       for (const route of routes) {
@@ -71,6 +85,23 @@ try {
         });
       }
 
+      // Load a fresh document each time so the case-study heading arrives with its lazy route.
+      if (viewport.name === 'desktop' && theme === 'dark') {
+        for (const hash of ['#50%', '#outcome%2Dtitle', '#no-such-anchor']) {
+          await page.goto('about:blank');
+          await page.goto(`${base}/work/fairway-finder${hash}`);
+          await page.getByRole('heading', { name: 'Fairway Finder', exact: true }).waitFor();
+          if (hash === '#outcome%2Dtitle') {
+            await page.waitForFunction(() => {
+              const rect = document.getElementById('outcome-title')?.getBoundingClientRect();
+              return rect && rect.top >= 0 && rect.bottom <= window.innerHeight && window.scrollY > 0;
+            });
+          } else {
+            assert.equal(await page.evaluate(() => window.scrollY), 0, hash);
+          }
+        }
+      }
+
       // Work page: filter state lives in the URL and cards put GitHub first.
       await page.goto(`${base}/work?type=automation`);
       assert.equal(await page.getByRole('button', { name: /Bots & automation/ }).getAttribute('aria-pressed'), 'true');
@@ -82,6 +113,24 @@ try {
         0,
         'private Mithrandir source is not linked'
       );
+      for (const [name, type] of [[/^Front-end/, 'frontend'], [/^All work/, null]]) {
+        const filter = page.getByRole('button', { name });
+        // Centre it: resting on the window's edge, it can stick out by a fraction of a pixel.
+        await filter.evaluate(el => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+        const place = () => filter.evaluate(el => {
+          const rect = el.getBoundingClientRect();
+          return { top: rect.top, bottom: rect.bottom, height: window.innerHeight, scrollY: window.scrollY };
+        });
+        const before = await place();
+        assert(before.scrollY > 0, 'filter toolbar is below the top');
+        await filter.click();
+        await page.waitForURL(url => url.searchParams.get('type') === type);
+        // The address changes a moment before the button does.
+        await page.getByRole('button', { name, pressed: true }).waitFor({ timeout: 5000 });
+        const after = await place();
+        assert(after.top >= 0 && after.bottom <= after.height && after.scrollY > 0, 'selected filter stays in view');
+        assert(Math.abs(after.top - before.top) < 2, `choosing a filter moves it by ${after.top - before.top}px`);
+      }
       await page.goto(`${base}/work`);
       // allTextContents() does not wait, so wait for the lazily loaded cards first.
       await page.locator('.project-card__actions').first().waitFor();
@@ -108,8 +157,8 @@ try {
       assert(box && box.y >= 0 && box.width > 0, 'focused skip link is visible');
 
       // Keyboard: the home link is named by its visible text, at every width.
-      const brandName = await page.locator('.site-nav__brand').evaluate((el) => el.getAttribute('aria-label') ?? el.innerText.replace(/\s+/g, ' ').trim());
-      assert.match(brandName, /^BG Bryen Gatt.*home$/, 'home link keeps its visible text in its name');
+      assert.equal(await page.getByRole('link', { name: /^BG\s*Bryen Gatt.*home$/ }).count(), 1,
+        'the home link includes the visible initials in its accessible name');
 
       // Keyboard: an in-app navigation moves focus to the new page instead of
       // leaving it on a link that no longer exists.
@@ -167,11 +216,25 @@ try {
       await page.getByRole('button', { name: 'Send another message' }).click();
       await page.waitForFunction(() => document.activeElement?.id === 'name');
 
-      // Footer quote rotates offline.
-      const quote = page.locator('.footer-quote__text');
-      const before = await quote.textContent();
-      await page.getByRole('button', { name: 'Another quote' }).click();
-      await page.waitForFunction((old) => document.querySelector('.footer-quote__text')?.textContent !== old, before);
+      // Footer quotes come only from The One API (mocked above). A build without
+      // a key leaves the quote box out and never calls the API.
+      const quoteBox = page.locator('.footer-quote');
+      if (await quoteBox.count()) {
+        const quote = page.locator('blockquote.footer-quote__text.quote-in');
+        await quoteBox.scrollIntoViewIfNeeded();
+        await quote.filter({ hasText: /Test quote \d+/ }).waitFor();
+        const before = await quote.textContent();
+        await page.getByRole('button', { name: 'Another quote' }).click();
+        await page.waitForFunction(
+          (old) => {
+            const el = document.querySelector('blockquote.footer-quote__text.quote-in');
+            return el && el.textContent !== old && /Test quote \d+/.test(el.textContent);
+          },
+          before,
+        );
+      } else {
+        assert.equal(quoteRequests, 0, 'no quote requests without a key');
+      }
 
       if (viewport.name === 'desktop' && theme === 'dark') {
         await page.goto(`${base}/resume`);
@@ -208,6 +271,44 @@ try {
   );
   assert.equal(await imageFailureCard.locator('.project-shot').count(), 0, 'failed canonical project image is removed');
   await imageFailureContext.close();
+
+  // A tab left open while a new version goes live, then a dropped connection: never a blank page.
+  for (const online of [true, false]) {
+    const oldTabContext = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
+    let gone = false;
+    await oldTabContext.route(/\/assets\/.*\.(js|css)$/, (route) => (gone ? route.fulfill({ status: 404 }) : route.continue()));
+    const oldTab = await oldTabContext.newPage();
+    await oldTab.goto(`${base}/`, { waitUntil: 'networkidle' });
+    gone = true;
+    if (online) oldTab.on('request', (request) => { if (request.isNavigationRequest()) gone = false; });
+    else await oldTab.evaluate(() => Object.defineProperty(navigator, 'onLine', { get: () => false }));
+    await oldTab.evaluate(() => document.querySelector('a[href="/resume"]').click());
+    if (online) await oldTab.locator('main').getByRole('button', { name: /Download PDF/ }).waitFor();
+    else await oldTab.getByRole('alert').getByRole('button', { name: 'Reload' }).waitFor();
+    assert.equal(new URL(oldTab.url()).pathname, '/resume');
+    await oldTabContext.close();
+  }
+
+  // Email service down or silent: the visitor must hear about it and keep what they typed.
+  for (const silent of [false, true]) {
+    const failureContext = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
+    await failureContext.route('https://api.emailjs.com/**', (route) => (silent ? undefined : route.abort()));
+    const failurePage = await failureContext.newPage();
+    if (silent) await failurePage.clock.install();
+    await failurePage.goto(`${base}/contact`);
+    await failurePage.locator('#name').fill('Test visitor');
+    await failurePage.locator('#email').fill('test+portfolio@example.com');
+    await failurePage.locator('#subject').fill('Email service trouble');
+    await failurePage.locator('#message').fill('This is a local test. Do not send.');
+    const asked = failurePage.waitForRequest('https://api.emailjs.com/**');
+    await failurePage.locator('button[type="submit"]').click();
+    await asked;
+    if (silent) await failurePage.clock.runFor(21_000);
+    await failurePage.locator('.form-alert a[href^="mailto:"]').waitFor({ timeout: 5000 });
+    assert.equal(await failurePage.locator('#message').inputValue(), 'This is a local test. Do not send.', 'a failed send keeps the message');
+    assert(await failurePage.locator('button[type="submit"]').isEnabled(), 'a failed send can be tried again');
+    await failureContext.close();
+  }
 } finally {
   await browser.close();
 }

@@ -66,7 +66,7 @@
 
 .study-tile__kicker {
   color: var(--accent);
-  font-size: 0.74rem;
+  font-size: 0.8rem;
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -146,7 +146,7 @@
   padding: 0 0.35rem;
   border-radius: var(--radius-pill);
   background: var(--accent-soft);
-  font-size: 0.74rem;
+  font-size: 0.8rem;
   text-align: center;
 }
 
@@ -264,19 +264,6 @@
   }
 
   .filter-group {
-    flex-wrap: nowrap;
-    width: calc(100% + 2 * var(--gutter));
-    margin-inline: calc(-1 * var(--gutter));
-    padding: 0.15rem var(--gutter) 0.4rem;
-    overflow-x: auto;
-    scrollbar-width: none;
-  }
-
-  .filter-group::-webkit-scrollbar {
-    display: none;
-  }
-
-  .filter-chip {
-    flex: 0 0 auto;
+    width: 100%;
   }
 }

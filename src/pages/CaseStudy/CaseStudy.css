@@ -40,7 +40,7 @@
 .case-study__meta dt {
   margin-bottom: 0.5rem;
   color: var(--text-subtle);
-  font-size: 0.74rem;
+  font-size: 0.8rem;
   font-weight: 700;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -57,20 +57,6 @@
   flex-wrap: wrap;
   gap: 0.75rem;
   margin-top: 2rem;
-}
-
-.case-study__source-note {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  margin-top: 2rem;
-  color: var(--text-muted);
-  font-size: 0.95rem;
-}
-
-.case-study__source-note svg {
-  flex: 0 0 auto;
-  color: var(--accent);
 }
 
 .case-study__figure {
@@ -98,6 +84,14 @@
   font-size: 0.88rem;
   line-height: 1.5;
   text-align: center;
+}
+
+.case-study__caption a {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
 }
 
 .case-study__stats {
@@ -180,71 +174,21 @@
   line-height: 1.95;
 }
 
-/* "Where it's going": roadmap cards, each with an honest status badge */
-.case-study__vision {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.85rem;
-  margin: 1.5rem 0 0;
-  padding: 0;
-  list-style: none;
+.case-study__examples {
+  max-width: 950px;
+  margin: clamp(3rem, 6vw, 4.5rem) auto 0;
 }
 
-.case-study__vision li {
-  padding: 1.1rem 1.15rem;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--surface);
-}
-
-.case-study__vision-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
-  margin-bottom: 0.5rem;
-}
-
-.case-study__vision h3 {
-  margin: 0;
-  font-size: 1.02rem;
-  letter-spacing: -0.01em;
-}
-
-.case-study__body .case-study__vision p {
-  font-size: 0.95rem;
-  line-height: 1.65;
-}
-
-.case-study__status {
-  padding: 0.15rem 0.6rem;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  color: var(--text-subtle);
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  white-space: nowrap;
-}
-
-.case-study__status--in-progress {
-  border-color: var(--accent);
-  color: var(--accent);
-}
-
-@media (max-width: 760px) {
-  .case-study__vision {
-    grid-template-columns: 1fr;
-  }
+.case-study__examples h2 {
+  font-size: clamp(1.4rem, 2.6vw, 1.75rem);
+  margin: 0 0 1.25rem;
 }
 
 .case-study__gallery {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1.25rem;
-  margin-top: clamp(3rem, 6vw, 4.5rem);
+  grid-template-columns: minmax(0, .84fr) minmax(0, 2.4fr);
+  gap: clamp(1.25rem, 4vw, 3rem);
+  align-items: start;
 }
 
 /* A single capture is centred instead of filling half a two-column row */
@@ -262,6 +206,44 @@
 
 .case-study__gallery figure {
   margin: 0;
+}
+
+.case-study__capture {
+  display: block;
+}
+
+.study-viewer {
+  box-sizing: border-box; width: min(94vw, 92rem); max-width: none; padding: 0;
+  max-height: 94dvh; margin: auto; color: var(--text); background: var(--surface);
+  border: 1px solid var(--border); border-radius: var(--radius-lg);
+}
+.study-viewer::backdrop { background: rgb(6 10 17 / .85); }
+.study-viewer[open] { display: flex; flex-direction: column; }
+.study-viewer header {
+  display: flex; align-items: center; gap: .5rem; padding: .25rem .65rem;
+  border-bottom: 1px solid var(--border);
+}
+.study-viewer header strong { margin-inline-end: auto; font-size: .93rem; line-height: 1.25; }
+.study-viewer button {
+  white-space: nowrap; min-height: 44px; padding: .25rem .45rem; color: var(--text);
+  background: transparent; border: 0; text-decoration: underline; cursor: pointer; font: inherit;
+}
+.study-viewer button[aria-pressed=true] { color: var(--accent); font-weight: 700; }
+.study-viewer__image { overflow: auto; overscroll-behavior: contain; background: var(--surface-sunken); }
+.study-viewer .study-viewer__image img {
+  display: block; width: auto; max-width: 100%; height: auto; max-height: 75dvh;
+  margin: 0 auto; aspect-ratio: auto; object-fit: contain; border: 0; border-radius: 0; box-shadow: none;
+}
+.study-viewer .study-viewer__image[data-actual=true] img { max-width: none; max-height: none; }
+.case-study__gallery figcaption strong {
+  display: block;
+  color: var(--text);
+  font-size: 1rem;
+}
+
+.case-study__gallery figcaption p {
+  margin: .3rem 0 .5rem;
+  line-height: 1.5;
 }
 
 .case-study__gallery img {
@@ -338,6 +320,10 @@
     grid-template-columns: 1fr;
   }
 
+  .case-study__capture--portrait {
+    max-width: 15rem;
+  }
+
   .case-study__hero {
     border-radius: var(--radius-lg);
   }
@@ -348,7 +334,26 @@
     aspect-ratio: 8 / 7;
   }
 
+  /* A wide UI capture shrinks its text to nothing on a phone: crop to the part
+     the study names as its focus (heroFocus) at a squarer frame instead. */
+  .case-study__hero--focus {
+    aspect-ratio: 1 / 1;
+  }
+
+  .case-study__hero--focus img {
+    object-position: var(--hero-focus, 50% 50%);
+  }
+
   .case-study__links .btn {
     flex: 1 1 100%;
+  }
+}
+
+/* Phone landscape: a full-width 16:9 hero is taller than the screen, so size it
+   by the height left under the sticky header and centre it. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .case-study__hero {
+    width: min(100%, calc((100dvh - 6rem) * 16 / 9));
+    margin-inline: auto;
   }
 }

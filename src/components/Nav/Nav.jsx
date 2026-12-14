@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
-import { Menu, Moon, Sun, X } from 'lucide-react';
+import { Menu, Moon, Sun, X } from '../Icon/icons';
 import { profile } from '../../data/profile';
 import './Nav.css';
 
@@ -15,13 +15,17 @@ const Nav = ({ theme, toggleTheme }) => {
   const headerRef = useRef(null);
   const menuRef = useRef(null);
   const menuToggleRef = useRef(null);
-  const { pathname } = useLocation();
+  const { key } = useLocation();
   const isDark = theme === 'dark';
 
-  // Close the mobile menu whenever the route changes.
+  // Reselecting the current page also creates a navigation entry. Move
+  // focus out of the menu before hiding the selected link on phones.
   useEffect(() => {
+    if (menuRef.current?.contains(document.activeElement)) {
+      document.getElementById('main')?.focus({ preventScroll: true });
+    }
     setOpen(false);
-  }, [pathname]);
+  }, [key]);
 
   useEffect(() => {
     if (!open) return undefined;
@@ -61,7 +65,7 @@ const Nav = ({ theme, toggleTheme }) => {
         {/* The link is named by its own text, so the spoken name always
             contains what is on screen (WCAG 2.5.3). No aria-label override. */}
         <Link to="/" className="site-nav__brand">
-          <span className="site-nav__mark" aria-hidden="true">
+          <span className="site-nav__mark">
             BG
           </span>
           <span className="site-nav__name">

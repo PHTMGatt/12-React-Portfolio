@@ -1,12 +1,13 @@
 import { useState } from 'react';
 
-// Real project screenshot, or an honest typographic summary when no real
-// capture exists yet. Both fill the parent's fixed 16:9 box, so cards never
+// Project picture (a real capture or artwork), or a typographic summary when
+// there is none. Both fill the parent's fixed 16:9 box, so cards never
 // shift while images load. The summary repeats text that is already next to
 // it on every page, so it is hidden from assistive technology.
 const ProjectImage = ({ image, alt, sizes, eager = false, className = '', title, stack = [], summary }) => {
-  const [failedSrc, setFailedSrc] = useState(null);
-  const imageUnavailable = !image || failedSrc === image.src;
+  const [failure, setFailure] = useState(null);
+  const currentFailure = failure?.src === image?.src ? failure : null;
+  const imageUnavailable = !image || (currentFailure && !currentFailure.retryDefault);
 
   if (imageUnavailable) {
     return (
@@ -21,6 +22,7 @@ const ProjectImage = ({ image, alt, sizes, eager = false, className = '', title,
   // A detail capture is shown at its own shape (see Global.css). Reserve that
   // shape before the file arrives, or a lazy-loaded capture starts at zero
   // height and pushes everything below it down when it loads.
+  const srcSet = currentFailure?.retryDefault ? undefined : image.srcSet;
   const detail = image.fit === 'detail';
   const reserveShape = detail && image.width && image.height ? { aspectRatio: `auto ${image.width} / ${image.height}` } : undefined;
 
@@ -29,15 +31,19 @@ const ProjectImage = ({ image, alt, sizes, eager = false, className = '', title,
       className={`project-shot${detail ? ' project-shot--detail' : ''} ${className}`.trim()}
       style={reserveShape}
       src={image.src}
-      srcSet={image.srcSet}
-      sizes={image.srcSet ? sizes : undefined}
+      srcSet={srcSet}
+      sizes={srcSet ? sizes : undefined}
       width={image.width}
       height={image.height}
       alt={alt}
       loading={eager ? 'eager' : 'lazy'}
       decoding="async"
       fetchPriority={eager ? 'high' : undefined}
-      onError={() => setFailedSrc(image.src)}
+      onError={({ currentTarget }) => {
+        // A failed responsive variant can still recover using the default artwork.
+        const retryDefault = Boolean(srcSet && currentTarget.currentSrc !== currentTarget.src);
+        setFailure({ src: image.src, retryDefault });
+      }}
     />
   );
 };

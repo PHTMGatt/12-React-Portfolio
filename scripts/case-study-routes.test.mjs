@@ -21,3 +21,27 @@ test('every case study has route metadata and a sitemap entry', async () => {
     );
   }
 });
+
+// Engineers check claims against code. Links are pinned to a commit so the
+// file they open is the one the text describes, even after the repo moves on.
+test('every featured case study links its decisions to pinned source files', async () => {
+  const [summaries, stories, page] = await Promise.all([
+    fs.readFile('src/data/caseStudies.js', 'utf8'),
+    fs.readFile('src/data/caseStudyStories.js', 'utf8'),
+    fs.readFile('src/pages/CaseStudy/CaseStudy.jsx', 'utf8'),
+  ]);
+  const featured = [...summaries.matchAll(/\bslug: '([^']+)',\s+featured: true/g)].map((match) => match[1]);
+  assert.ok(featured.length > 0, 'caseStudies.js should feature case studies');
+  for (const slug of featured) {
+    const summary = summaries.slice(summaries.indexOf(`slug: '${slug}'`));
+    const repo = summary.match(/https:\/\/github\.com\/[\w.-]+\/[\w.-]+/)[0];
+    const story = stories.slice(stories.indexOf(`'${slug}': {`)).split(/\n  \},/)[0];
+    const links = [...story.matchAll(/code: '([^']+)'/g)].map((match) => match[1]);
+    assert.ok(links.length >= 3, `${slug} should explain at least three decisions`);
+    for (const link of links) {
+      assert.ok(link.startsWith(`${repo}/blob/`), `${link} should point at ${repo}`);
+      assert.match(link, /\/blob\/[0-9a-f]{40}\/\S+\.\w+$/, `${link} should be pinned to a full commit`);
+    }
+  }
+  assert.match(page, /study\.decisions\.map/, 'the case-study page should show the decisions');
+});

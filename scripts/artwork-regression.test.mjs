@@ -78,3 +78,13 @@ test('every Portfolio project card and case study is wired to artwork', async ()
     'Clash of Clans Discord Suite should use its own artwork rather than a blank or borrowed card image'
   );
 });
+
+test('pictures that show features a project does not have stay off its card', async () => {
+  const source = await read('src/data/screenshots.js');
+  const list = source.match(/export const withheld = new Set\(\[([\s\S]*?)\]\);/);
+  assert(list, 'screenshots.js lists the withheld pictures');
+  for (const id of ['mern-book-search', 'candidate-search', 'weather-app', 'ci-cd-quiz', 'tech-quiz-tests', 'banking-system', 'war-oracle', 'clash-commander', 'raspbi-pilot', 'captain-hook']) {
+    assert(list[1].includes(`'${id}'`), `${id} must not show its picture until a real capture replaces it`);
+  }
+  assert.match(source, /withheld\.has\(id\) \? null : /, 'a withheld card gets the plain summary');
+});

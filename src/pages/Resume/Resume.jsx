@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Download, ExternalLink, Loader2, Mail } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { Download, ExternalLink, Loader2, Mail } from '../../components/Icon/icons';
 import { FaGithub, FaLinkedin } from 'react-icons/fa';
 import { profile } from '../../data/profile';
 import usePageTitle from '../../hooks/usePageTitle';
@@ -32,24 +33,28 @@ const strengths = [
 const projects = [
   {
     name: 'Zombies Hub 2.0',
+    slug: 'zombies-hub-2',
     url: 'https://zombies-hub-2-0.onrender.com/',
     description:
       'Integrated seven Easter Egg guides in one React app with per-map styling and CI-gated Render deploys.',
   },
   {
     name: 'Fairway Finder',
+    slug: 'fairway-finder',
     url: 'https://fairway-finder.onrender.com',
     description:
       'Primary developer on a five-person project: MERN + GraphQL golf trip planner with course search, route maps, forecasts and handicap tracking.',
   },
   {
     name: 'Clash of Clans Discord Suite',
+    slug: 'clash-automation',
     url: 'https://github.com/PHTMGatt/Clash-Commander-Bot',
     description:
       'Built war alerts that fire once per threshold while the bot stays running, and a Raspberry Pi installer with separate systemd services for both bots.',
   },
   {
     name: 'The Daily Bytes',
+    slug: 'daily-bytes',
     url: 'https://the-daily-bytes-o4jo.onrender.com',
     description: 'Maintain a fork of a teammate’s news dashboard (n6dd’s The-Daily-Bytes) with a 15-minute cache, RSS fallback and reader accounts backed by the native MongoDB driver.',
   },
@@ -69,6 +74,8 @@ const experience = {
 const buildPdf = async () => {
   const { default: jsPDF } = await import('jspdf');
   const doc = new jsPDF({ unit: 'pt', format: 'letter' });
+  doc.setProperties({ title: `${profile.name} - Resume`, author: profile.name, subject: profile.role });
+  doc.setLanguage('en-US');
 
   const pageWidth = 612;
   const pageHeight = 792;
@@ -190,11 +197,15 @@ const buildPdf = async () => {
 const Resume = () => {
   usePageTitle('Resume');
   const [busy, setBusy] = useState(false);
+  const [downloadFailed, setDownloadFailed] = useState(false);
 
   const handleDownload = async () => {
     setBusy(true);
+    setDownloadFailed(false);
     try {
       await buildPdf();
+    } catch {
+      setDownloadFailed(true);
     } finally {
       setBusy(false);
     }
@@ -219,14 +230,14 @@ const Resume = () => {
                 <a href={profile.github} target="_blank" rel="noopener noreferrer">
                   <FaGithub aria-hidden="true" />
                   {profile.githubHandle}
-                  <span className="sr-only">(opens in a new tab)</span>
+                  <span className="sr-only"> (opens in a new tab)</span>
                 </a>
               </li>
               <li>
                 <a href={profile.linkedin} target="_blank" rel="noopener noreferrer">
                   <FaLinkedin aria-hidden="true" />
                   LinkedIn
-                  <span className="sr-only">(opens in a new tab)</span>
+                  <span className="sr-only"> (opens in a new tab)</span>
                 </a>
               </li>
             </ul>
@@ -239,6 +250,11 @@ const Resume = () => {
             )}
             {busy ? 'Preparing PDF…' : 'Download PDF'}
           </button>
+          {downloadFailed && (
+            <p className="resume-header__error" role="alert">
+              The PDF couldn’t be created. Check your connection and try again.
+            </p>
+          )}
         </header>
 
         <div className="resume-layout">
@@ -251,13 +267,19 @@ const Resume = () => {
             <section className="resume-section" aria-labelledby="projects-title">
               <h2 id="projects-title">Selected projects</h2>
               <ul className="resume-projects">
-                {projects.map(({ name, url, description }) => (
-                  <li key={name}>
-                    <a href={url} target="_blank" rel="noopener noreferrer">
-                      {name}
-                      <ExternalLink size={14} aria-hidden="true" />
-                      <span className="sr-only">(opens in a new tab)</span>
-                    </a>
+                {projects.map(({ name, slug, url, description }) => (
+                  <li key={slug}>
+                    <div className="resume-projects__links">
+                      <Link id={`resume-project-${slug}`} data-route-fragment=""
+                        to={`/work/${slug}`} state={{ resumeProject: slug }}>
+                        {name}<span className="sr-only"> case study</span>
+                      </Link>
+                      <a className="resume-projects__visit" href={url} target="_blank" rel="noopener noreferrer">
+                        {url.startsWith('https://github.com/') ? 'Source code' : 'Live app'}
+                        <ExternalLink size={13} aria-hidden="true" />
+                        <span className="sr-only"> for {name} (opens in a new tab)</span>
+                      </a>
+                    </div>
                     <p>{description}</p>
                   </li>
                 ))}
@@ -287,7 +309,7 @@ const Resume = () => {
               <a className="text-link resume-credential" href={profile.credential} target="_blank" rel="noopener noreferrer">
                 View verified credential
                 <ExternalLink size={14} aria-hidden="true" />
-                <span className="sr-only">(opens in a new tab)</span>
+                <span className="sr-only"> (opens in a new tab)</span>
               </a>
             </section>
           </div>

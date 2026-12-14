@@ -8,6 +8,12 @@
   border-bottom: 1px solid var(--border);
 }
 
+.resume-header__error {
+  flex-basis: 100%;
+  color: var(--text);
+  font-weight: 500;
+}
+
 .resume-header__role {
   margin-top: 0.4rem;
   color: var(--text-muted);
@@ -82,6 +88,33 @@
 }
 
 .resume-projects a:hover {
+  color: var(--accent);
+}
+
+.resume-projects__links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 1rem;
+}
+
+.resume-projects__links a:first-child {
+  text-decoration: underline;
+  text-decoration-color: var(--border);
+  text-underline-offset: 0.2em;
+}
+
+.resume-projects__links a:first-child:hover {
+  text-decoration-color: currentColor;
+}
+
+.resume-projects a.resume-projects__visit {
+  color: var(--text-muted);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.resume-projects a.resume-projects__visit:hover {
   color: var(--accent);
 }
 

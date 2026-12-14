@@ -425,9 +425,9 @@ main:focus-visible {
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-pill);
   color: var(--text-muted);
-  font-size: 0.7rem;
+  font-size: 0.8rem;
   font-weight: 700;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.03em;
   line-height: 1.5;
   text-transform: uppercase;
 }
@@ -613,5 +613,15 @@ main:focus-visible {
 @keyframes spin {
   to {
     transform: rotate(360deg);
+  }
+}
+
+/* Fingers need about 44px. Mouse layouts keep their tighter buttons. */
+@media (pointer: coarse) {
+  :root :is(.btn-sm, .filter-chip, .icon-btn, .switch, .case-study__back, .site-nav__brand, .site-footer__col a) {
+    min-height: 44px;
+  }
+  :root :is(.icon-btn, .site-nav__brand, .site-footer__col a) {
+    min-width: 44px;
   }
 }
