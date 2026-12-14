@@ -53,6 +53,8 @@ export const projects = [
     image: screenshotFor('mithrandir'),
     links: {},
     caseStudy: 'mithrandir',
+    status: 'paused',
+    statusNote: 'Parked: its workflow now runs directly in Claude Code.',
   },
   {
     id: 'war-oracle',
@@ -71,10 +73,8 @@ export const projects = [
     category: 'automation',
     stack: ['Node.js', 'discord.js', 'Slash commands'],
     image: screenshotFor('clash-commander'),
-    // The Clash-Commander-Bot repository no longer exists on GitHub (404), so there is no link.
-    links: {},
+    links: { repo: 'https://github.com/PHTMGatt/Clash-Commander-Bot/commit/b01ad6eb4e51eb42d5fafcbc5568acda5b544b88' },
     // Archived concept: the suite's case study covers War Oracle, so no case-study badge here.
-    sourceRemoved: true,
     status: 'inactive',
   },
   {

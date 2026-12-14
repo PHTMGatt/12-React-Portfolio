@@ -57,7 +57,7 @@ export const caseStudies = [
     title: 'Mithrandir',
     tagline: 'My personal AI command center: one chat that runs Claude Code across every project, remembers what matters in MongoDB and works inside my usage limits.',
     image: mithrandirArt,
-    role: 'Sole designer and builder: architecture, orchestration, memory model and interface, built with Claude Code as an ongoing project.',
+    role: 'Sole designer and builder: architecture, orchestration, memory model and interface, built with Claude Code. Currently parked.',
     stack: ['React', 'TypeScript', 'Node.js', 'Claude Code', 'MongoDB Atlas', 'CircleCI', 'MCP'],
     // The repository is private, so there is no public link to offer.
     links: [],

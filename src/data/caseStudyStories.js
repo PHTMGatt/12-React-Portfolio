@@ -53,7 +53,7 @@ const stories = {
       'Verification in the loop. Live Preview runs a project’s dev server behind an element picker, so clicking part of the page becomes a precise fix request to that project’s worker; CircleCI results and a Needs-you list sit on the same screen.',
     ],
     outcome:
-      'Mithrandir v1 runs on my PC every day. I describe what I want once, and the right worker does it in the right repository, within my plan’s limits, with its results and the project’s memory waiting for the next session. It is how I build my other projects, including this portfolio.',
+      'Mithrandir v1 runs locally on my PC. I describe what I want once, and the right worker does it in the right repository, within my plan’s limits, with its results and the project’s memory waiting for the next session. It is parked for now: I run the same workflow directly in Claude Code, where it builds my other projects, including this portfolio.',
     vision: {
       intro:
         'Mithrandir is the hub of a bigger personal system. The goal is a ChatGPT-style assistant I can use anywhere, which does the real work on my own machines and remembers everything. Each piece below is marked honestly with where it stands.',
@@ -91,7 +91,7 @@ const stories = {
       ],
     },
     currentStatus:
-      'Everything in “What I built” works today. Items marked In progress are built and tested but not yet released; Planned items are designed but not built, and they are not presented here as features.',
+      'Parked. “What I built” describes v1. Items marked In progress are built and tested but not yet released; Planned items are designed but not built, and they are not presented here as features.',
   },
   'clash-automation': {
     problem:
