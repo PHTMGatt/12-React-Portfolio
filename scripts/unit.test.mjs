@@ -64,3 +64,11 @@ test('project pictures are not called screenshots, because many are artwork', as
   }
   assert.doesNotMatch(await read('../src/pages/Portfolio/Portfolio.jsx'), /captured while/);
 });
+
+test('the quiz card says which pull requests run its tests', async () => {
+  // The quiz's tests.yml runs on pull requests into develop and main, not on every pull request,
+  // and deploy.yml fires when a pull request into main is merged.
+  const source = await readFile(new URL('../src/data/projects.js', import.meta.url), 'utf8');
+  assert.doesNotMatch(source, /Cypress tests on every pull request/);
+  assert.match(source, /Cypress component tests run on pull requests to main, and a merged pull request triggers the Render deploy/);
+});

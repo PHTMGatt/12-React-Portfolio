@@ -163,7 +163,7 @@ export const projects = [
   {
     id: 'ci-cd-quiz',
     title: 'CI/CD Tech Quiz',
-    summary: 'MERN tech quiz used to practice a real delivery pipeline: Cypress tests on every pull request, and a merge to main deploys to Render.',
+    summary: 'MERN tech quiz used to practice a real delivery pipeline: Cypress component tests run on pull requests to main, and a merged pull request triggers the Render deploy.',
     category: 'testing',
     stack: ['React', 'TypeScript', 'Node.js', 'GitHub Actions'],
     image: screenshotFor('ci-cd-quiz'),
