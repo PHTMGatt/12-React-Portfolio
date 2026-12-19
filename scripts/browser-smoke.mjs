@@ -1,5 +1,5 @@
 import { assertPortfolioTarget } from './target-check.mjs';
-import { chromium } from 'playwright';
+import { launchBrowser } from './lib/launch-browser.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 
@@ -30,7 +30,7 @@ const routes = [
 const retiredHosts = ['der-eisendrache-guide', 'gorod-krovi-guide', 'motd-guide', 'revelations-guide', 'zetsubou-guide', 'origins-wtyd'];
 
 // Use Playwright's bundled Chromium (CI); fall back to an installed Google Chrome locally.
-const browser = await chromium.launch({ headless: true }).catch(() => chromium.launch({ headless: true, channel: 'chrome' }));
+const browser = await launchBrowser();
 const results = [];
 await fs.mkdir('artifacts/screenshots', { recursive: true });
 

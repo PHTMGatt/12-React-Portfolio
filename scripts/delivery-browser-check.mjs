@@ -1,5 +1,5 @@
 import { assertPortfolioTarget } from './target-check.mjs';
-import { chromium } from 'playwright';
+import { launchBrowser } from './lib/launch-browser.mjs';
 import assert from 'node:assert/strict';
 
 // Delivery checks against a running preview build: the preloads each entry
@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 // lazy, fingerprinted assets are cached long-term and HTML is not.
 const base = process.env.SMOKE_BASE_URL || 'http://127.0.0.1:4174';
 await assertPortfolioTarget(base);
-const browser = await chromium.launch({ headless: true }).catch(() => chromium.launch({ headless: true, channel: 'chrome' }));
+const browser = await launchBrowser();
 
 // The image each route opens with, and whether it must load eagerly.
 const routes = [

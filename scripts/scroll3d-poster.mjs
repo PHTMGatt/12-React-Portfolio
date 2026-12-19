@@ -1,4 +1,4 @@
-import { chromium } from 'playwright';
+import { launchBrowser } from './lib/launch-browser.mjs';
 import sharp from 'sharp';
 import { assertPortfolioTarget } from './target-check.mjs';
 
@@ -11,7 +11,7 @@ const base = process.argv[2] || 'http://127.0.0.1:4175';
 const out = new URL('../src/assets/3d/ivory-katana-poster.webp', import.meta.url);
 await assertPortfolioTarget(base);
 
-const browser = await chromium.launch({ headless: true }).catch(() => chromium.launch({ headless: true, channel: 'chrome' }));
+const browser = await launchBrowser();
 try {
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2, bypassCSP: true });
   await page.goto(`${base}/`);
