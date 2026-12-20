@@ -54,7 +54,7 @@ export const SHOTS = [
   { roll: -2.6, yaw: -0.35, tilt: 0.5, zoom: 0.92, focus: 0, light: 0.2 },
   // 02 Cut down for the web: close on the guard and wrap, wireframe showing.
   { roll: 0.6, yaw: -0.58, tilt: -0.42, zoom: 3.3, focus: GUARD - 0.1, light: 1.5 },
-  // 03 Shown in the showcase: drawn and raised, filling the stage.
+  // 03 Drawn live as you scroll: drawn and raised, filling the stage.
   { roll: 3.3, yaw: -0.88, tilt: -2.12, zoom: 1.04, focus: 0, light: 3.3 },
 ];
 

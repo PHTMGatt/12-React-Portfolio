@@ -38,7 +38,7 @@ Browsers that don't report cores or memory are treated as capable. If the scene 
 
 ## Model and rights
 
-`src/assets/3d/ivory-katana-web.glb` is Bryen's own Ivory Katana, made with Meshy AI (v2 remaster). The showcase lists it as `ai-generated` and `public`. Blender reduced it from 118,868 to 11,999 triangles with 1K WebP textures: 569 kB. The close-up uses this same file. `ivory-katana-poster.webp` (960×902, 19 kB) is the first shot, rendered from the same scene by `scripts/scroll3d-poster.mjs`.
+`src/assets/3d/ivory-katana-web.glb` is Bryen's own Ivory Katana, made with Meshy AI (v2 remaster). Blender reduced it from 118,868 to 11,999 triangles with 1K WebP textures: 569 kB. The close-up uses this same file. `ivory-katana-poster.webp` (960×902, 19 kB) is the first shot, rendered from the same scene by `scripts/scroll3d-poster.mjs`.
 
 ## Checks
 

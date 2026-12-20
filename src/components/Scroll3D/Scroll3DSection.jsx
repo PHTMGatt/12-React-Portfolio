@@ -20,8 +20,8 @@ const beats = [
     body: 'Headless Blender takes the remaster from 119k to 12k triangles with 1K WebP textures, so the whole model is 0.57 MB and only loads when you get here.',
   },
   {
-    title: 'Shown in the showcase',
-    body: 'The full-resolution model lives in Forge & Mod, my 3D modding showcase, with orbit controls, lighting presets and hotspots.',
+    title: 'Drawn live as you scroll',
+    body: 'three.js renders it in your browser and your scroll moves the camera. With reduced motion, no WebGL or data saver on, you get this still picture instead.',
   },
 ];
 
