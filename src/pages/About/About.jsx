@@ -6,6 +6,9 @@ import { portraitSizes } from '../../data/imageSizes';
 import { coreStack, profile } from '../../data/profile';
 import usePageTitle from '../../hooks/usePageTitle';
 import headshot from '../../assets/photos/generated/bryen-headshot.webp.js';
+// Scroll-driven 3D section: null only when the build sets VITE_SCROLL_3D=false
+// (see the scroll3d-entry alias in vite.config.js).
+import Scroll3D from 'scroll3d-entry';
 import './About.css';
 
 const capabilities = [
@@ -169,6 +172,9 @@ const About = () => {
           </div>
         </div>
       </section>
+
+      {/* Scroll-driven 3D, right after the three capability cards */}
+      {import.meta.env.VITE_SCROLL_3D === 'true' && <Scroll3D />}
 
       {/* About */}
       <section className="section container about" aria-labelledby="about-title">
