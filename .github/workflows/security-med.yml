@@ -25,7 +25,7 @@ jobs:
     uses: ./.github/workflows/security-pipeline.yml
     with:
       level: "med"
-      node-version: "20"
+      node-version: "24"
       audit-dirs: "."
       audit-omit-dev-dirs: "."
       prepare-command: "npm ci --no-fund && npm run build"
