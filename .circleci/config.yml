@@ -33,7 +33,7 @@ parameters:
 executors:
   node:
     docker:
-      - image: cimg/node:20.19
+      - image: cimg/node:24.24
     resource_class: small
     environment:
       GITLEAKS_VERSION: 8.21.2
@@ -167,7 +167,7 @@ jobs:
               http://127.0.0.1:*|http://localhost:*) ;;
               *) echo "ERROR: refusing non-local target $TARGET_URL"; exit 1 ;;
             esac
-            docker run -d --name target --network host -v "$PWD:/app" -w /app node:20-bookworm \
+            docker run -d --name target --network host -v "$PWD:/app" -w /app node:24-bookworm \
               sh -c "npm ci --no-fund && npm run build && npx vite preview --host 127.0.0.1 --port 4174"
             code=000
             for i in $(seq 1 150); do

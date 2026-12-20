@@ -16,7 +16,7 @@ on:
         required: true
       node-version:
         type: string
-        default: '22'
+        default: '24'
       audit-dirs:
         description: Space-separated package folders (each needs a package-lock.json)
         type: string
