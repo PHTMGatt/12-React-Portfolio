@@ -113,6 +113,10 @@ try {
         0,
         'private Mithrandir source is not linked'
       );
+      // The page slides up 10px as it enters (.page-enter, 0.45s). On a slow
+      // runner the first measurement below could land mid-slide and read as
+      // a 10px jump, so let the entrance finish first.
+      await page.locator('.work.page-enter').evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished)));
       for (const [name, type] of [[/^Front-end/, 'frontend'], [/^All work/, null]]) {
         const filter = page.getByRole('button', { name });
         // Centre it: resting on the window's edge, it can stick out by a fraction of a pixel.
