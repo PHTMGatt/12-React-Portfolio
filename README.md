@@ -33,6 +33,7 @@ Every other project is on the [Work page](https://one2-react-portfolio.onrender.
 
 - **Work:** every project, filterable by type, plus an archive of retired apps
 - **Case studies:** problem, approach, outcome and current status, plus the main decisions with links to the exact code in the three featured ones
+- **3D section:** on the home page, after the "What I build" cards, my Ivory Katana model turns through three shots as you scroll (three.js). Reduced motion, no WebGL, data saver and low-power devices get a still picture instead and download nothing 3D. See [docs/SCROLL-3D.md](docs/SCROLL-3D.md)
 - **Résumé:** an on-page résumé and a one-page PDF export with working links
 - **Contact:** a validated form that sends through EmailJS, with an optional Middle-earth mode
 - **Details:** light and dark themes, a skip link and full keyboard support, reduced-motion support, responsive layouts from phone to desktop, share metadata for every route, and a strict Content-Security-Policy with the usual security headers on both hosts
@@ -43,7 +44,7 @@ Every other project is on the [Work page](https://one2-react-portfolio.onrender.
 |---|---|
 | UI | React 19, React Router 7, hand-written CSS (no UI framework) |
 | Build | Vite 6, Sharp for responsive WebP artwork, Terser |
-| Features | EmailJS (contact), jsPDF (résumé export), react-icons, and a local copy of the Lucide icons the site uses |
+| Features | EmailJS (contact), jsPDF (résumé export), three.js (home-page 3D section), react-icons, and a local copy of the Lucide icons the site uses |
 | Quality | ESLint, Node's built-in test runner, Playwright browser checks, a bundle-size budget |
 | CI/CD | GitHub Actions (validate and security pipelines), Render hosting |
 
@@ -73,6 +74,8 @@ npm run build          # production build into dist/
 npm run check:bundle   # fails if the main bundle grows past 100 kB gzipped
 ```
 
+The 3D section is on by default. Build with `VITE_SCROLL_3D=false` to leave it out entirely (no three.js in the output); `node scripts/scroll3d-flag-check.mjs <outDir>` confirms that build is clean.
+
 Browser checks run against a production build, in two terminals. They use Playwright's Chromium, or fall back to an installed Google Chrome:
 
 ```bash
@@ -81,7 +84,7 @@ npm run preview -- --host 127.0.0.1 --port 4174    # terminal 1, after npm run b
 npm run test:browser                               # terminal 2
 ```
 
-They cover every route at desktop, tablet and mobile widths in both themes: one `h1` and one `main` per page, no horizontal overflow, no console errors, skip-link focus, the theme toggle, a mocked contact send (no real email goes out), the résumé PDF download, artwork delivery and font loading.
+They cover every route at desktop, tablet and mobile widths in both themes: one `h1` and one `main` per page, no horizontal overflow, no console errors, skip-link focus, the theme toggle, a mocked contact send (no real email goes out), the résumé PDF download, artwork delivery and font loading. `node scripts/scroll3d-browser-check.mjs http://127.0.0.1:4174` checks the 3D section at 1440×900, 390×844 and 844×390: the live scene, and the still picture for reduced motion, no WebGL and low-power devices.
 
 ## How it's built
 
@@ -94,7 +97,7 @@ src/
 scripts/        artwork generation, route metadata, tests and browser checks
 ```
 
-- **Fast first load.** Only the home page ships in the main bundle (about 82 kB gzipped, mostly React; routing is declarative, so the data router stays out). Every other route, the footer and the 404 page load on demand, and the PDF library loads only when you click Download.
+- **Fast first load.** Only the home page ships in the main bundle (about 82 kB gzipped, mostly React; routing is declarative, so the data router stays out). Every other route, the footer and the 404 page load on demand, the PDF library loads only when you click Download, and three.js and the 0.57 MB model load only when you scroll near the 3D section.
 - **Right-sized images.** Originals stay in `src/assets/photos/`. The build writes 480, 800 and 1280 px WebP versions (up to 1920 px for case studies) into the git-ignored `src/assets/photos/generated/` folder, never upscales, and each image declares `sizes` for its layout.
 - **Shareable routes.** Every route gets its own title, description and canonical link at build time, so shared links preview correctly before any JavaScript runs.
 - **Self-hosted fonts.** Typography loads from the site itself, with no third-party font service.
