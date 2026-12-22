@@ -120,6 +120,21 @@ const stories = {
     currentStatus:
       'Clash Commander and Captain Hook have been superseded by War Oracle and Legacy Bot. The two-service Raspberry Pi installation is documented, but production Pi operation is not yet verified.',
   },
+  '3d-modding-showcase': {
+    problem:
+      'My game mods and 3D models lived as Blender files, screenshots and zip archives. None of those let a visitor turn a model around, compare versions, or read what a mod actually changes.',
+    approach: [
+      'A React and Vite gallery with filters by game, project, asset type and rights. Each model opens in an interactive viewer with three lighting setups, exposure control and markers that explain its parts.',
+      'Panels built for each kind of work: a side-by-side comparison of a Witcher-themed RAM module, from my base model to the version a commissioned designer finished, and stat cards with the XML changes behind a Witcher 3 armor mod.',
+      'Remasters of my Dragon & Ivory set, made with Meshy AI, sit behind a v1 / v2 toggle next to the originals. Every asset is labelled as my own work, commissioned, AI-generated or third-party, and an automated test fails if a private one reaches the production build.',
+      'A Node script runs Blender without its interface to prepare models for the web: it bakes shading into the texture, reduces the triangle count, compresses with Draco and WebP, and lowers the texture size until the file fits its limit.',
+      'The 3D viewer is only downloaded when someone opens a model, which cut the first load of JavaScript from about 320 kB to 56 kB gzipped when I made the change.',
+    ],
+    outcome:
+      'One gallery that brings together modding, 3D assets and front-end engineering, with every public model under 8 MB and clear credit for anything I did not make alone.',
+    currentStatus:
+      'In private development while I review the third-party content. The repository is private and there is no public demo yet.',
+  },
 };
 
 // Full case study: the summary merged with its story, or undefined if unknown.

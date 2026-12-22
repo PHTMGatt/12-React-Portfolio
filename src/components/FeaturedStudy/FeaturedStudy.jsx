@@ -64,20 +64,24 @@ export const FeaturedStudyContent = ({ study, headingLevel = 3 }) => {
   );
 };
 
-const FeaturedStudy = ({ study, index = 0, eager = false, headingLevel = 3 }) => {
-
+//   picture  false leaves the picture's space empty (the armour row, while its
+//            3D display is on the way or in place)
+const FeaturedStudy = ({ study, index = 0, eager = false, headingLevel = 3, picture = true }) => {
   return (
     <article className={`featured-study${index % 2 ? ' featured-study--flip' : ''}`}>
       <Link to={`/work/${study.slug}`} className="featured-study__media" tabIndex={-1} aria-hidden="true">
-        <ProjectImage
-          image={study.image}
-          alt=""
-          eager={eager}
-          sizes="(max-width: 900px) calc(100vw - 2rem), 620px"
-          title={study.title}
-          stack={study.stack}
-          summary={study.tagline}
-        />
+        {picture && (
+          <ProjectImage
+            image={study.image}
+            illustration={study.illustration}
+            alt=""
+            eager={eager}
+            sizes="(max-width: 900px) calc(100vw - 2rem), 620px"
+            title={study.title}
+            stack={study.stack}
+            summary={study.tagline}
+          />
+        )}
       </Link>
 
       <FeaturedStudyContent study={study} headingLevel={headingLevel} />

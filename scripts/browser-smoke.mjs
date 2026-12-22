@@ -1,5 +1,5 @@
 import { assertPortfolioTarget } from './target-check.mjs';
-import { chromium } from 'playwright';
+import { launchBrowser } from './lib/launch-browser.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 
@@ -29,7 +29,7 @@ const routes = [
 const retiredHosts = ['der-eisendrache-guide', 'gorod-krovi-guide', 'motd-guide', 'revelations-guide', 'zetsubou-guide', 'origins-wtyd'];
 
 // Use Playwright's bundled Chromium (CI); fall back to an installed Google Chrome locally.
-const browser = await chromium.launch({ headless: true }).catch(() => chromium.launch({ headless: true, channel: 'chrome' }));
+const browser = await launchBrowser();
 const results = [];
 await fs.mkdir('artifacts/screenshots', { recursive: true });
 
@@ -113,6 +113,10 @@ try {
         0,
         'private Mithrandir source is not linked'
       );
+      // The page slides up 10px as it enters (.page-enter, 0.45s). On a slow
+      // runner the first measurement below could land mid-slide and read as
+      // a 10px jump, so let the entrance finish first.
+      await page.locator('.work.page-enter').evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished)));
       for (const [name, type] of [[/^Front-end/, 'frontend'], [/^All work/, null]]) {
         const filter = page.getByRole('button', { name });
         // Centre it: resting on the window's edge, it can stick out by a fraction of a pixel.

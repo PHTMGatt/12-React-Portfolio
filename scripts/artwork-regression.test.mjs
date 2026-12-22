@@ -68,8 +68,8 @@ test('every Portfolio project card and case study is wired to artwork', async ()
     );
   }
 
-  assert.match(screenshots, /'banking-system': artwork\('Banking System\.webp'\)/);
-  assert.match(screenshots, /'clash-commander': artwork\('Clash Commander\.webp'\)/);
+  assert.match(screenshots, /'banking-system': artwork\('Banking System Run\.png'\)/);
+  assert.match(screenshots, /'clash-commander': artwork\('Clash Commander\.webp', \{ illustration: true \}\)/);
   assert.match(screenshots, /'clash-suite': artwork\('Clash Suite\.webp'\)/);
   assert.match(caseStudies, /^import clashSuiteArt from '\.\.\/assets\/photos\/generated\/Clash Suite\.webp\.js';$/m);
   assert.match(
@@ -79,12 +79,19 @@ test('every Portfolio project card and case study is wired to artwork', async ()
   );
 });
 
-test('pictures that show features a project does not have stay off its card', async () => {
-  const source = await read('src/data/screenshots.js');
-  const list = source.match(/export const withheld = new Set\(\[([\s\S]*?)\]\);/);
-  assert(list, 'screenshots.js lists the withheld pictures');
-  for (const id of ['mern-book-search', 'candidate-search', 'weather-app', 'ci-cd-quiz', 'tech-quiz-tests', 'banking-system', 'war-oracle', 'clash-commander', 'raspbi-pilot', 'captain-hook']) {
-    assert(list[1].includes(`'${id}'`), `${id} must not show its picture until a real capture replaces it`);
+test('pictures that are drawn, not captured, say so', async () => {
+  const [screenshots, studies, component] = await Promise.all([
+    read('src/data/screenshots.js'),
+    read('src/data/caseStudies.js'),
+    read('src/components/ProjectImage/ProjectImage.jsx'),
+  ]);
+  for (const id of ['fairway-finder', 'candidate-search', 'weather-app', 'war-oracle', 'clash-commander', 'raspbi-pilot', 'captain-hook', 'portfolio']) {
+    assert.match(
+      screenshots,
+      new RegExp(`'?${id}'?: artwork\\('[^']+', \\{ illustration: true \\}\\)`),
+      `${id} keeps its Illustration label until a real capture replaces the picture`
+    );
   }
-  assert.match(source, /withheld\.has\(id\) \? null : /, 'a withheld card gets the plain summary');
+  assert.match(studies, /slug: 'fairway-finder'[\s\S]*?illustration: true,[\s\S]*?imageAlt: 'Illustration of/);
+  assert.match(component, />Illustration</);
 });

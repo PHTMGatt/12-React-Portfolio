@@ -64,6 +64,7 @@
 }
 
 .case-study__hero {
+  position: relative;
   overflow: hidden;
   aspect-ratio: 16 / 9;
   border: 1px solid var(--border);

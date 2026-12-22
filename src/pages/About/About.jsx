@@ -1,12 +1,15 @@
 import { Link } from 'react-router-dom';
 import { ArrowRight, Award, Bot, LayoutDashboard, Mail, Server, Users } from '../../components/Icon/icons';
 import FeaturedStudy from '../../components/FeaturedStudy/FeaturedStudy';
-import { featuredCaseStudies } from '../../data/caseStudies';
+import { KatanaBackdrop, ShowcaseRow } from 'scroll3d-entry';
+import { caseStudies, featuredCaseStudies } from '../../data/caseStudies';
 import { portraitSizes } from '../../data/imageSizes';
 import { coreStack, profile } from '../../data/profile';
 import usePageTitle from '../../hooks/usePageTitle';
 import headshot from '../../assets/photos/generated/bryen-headshot.webp.js';
 import './About.css';
+
+const showcase = caseStudies.find((study) => study.slug === '3d-modding-showcase');
 
 const capabilities = [
   {
@@ -118,7 +121,9 @@ const About = () => {
       </section>
 
       {/* Selected work */}
-      <section className="section container" aria-labelledby="work-title">
+      <section className="section container work-showcase" aria-labelledby="work-title">
+        {/* The katana falls behind the featured rows to the 3D showcase. */}
+        <KatanaBackdrop />
         <div className="section-header">
           <p className="eyebrow">Selected work</p>
           <h2 id="work-title" className="section-title">
@@ -131,6 +136,9 @@ const About = () => {
         </div>
 
         {featuredCaseStudies.map((study, index) => <FeaturedStudy key={study.slug} study={study} index={index} />)}
+        {/* The 3D modding showcase closes the featured work: the helmet turns
+            once and seats onto the chest piece as the row scrolls in. */}
+        {showcase && <ShowcaseRow study={showcase} index={featuredCaseStudies.length} />}
 
         <div className="home__more">
           <Link to="/work" className="btn btn-secondary">

@@ -1,0 +1,61 @@
+/* The armour display on the home page's last featured row. The row is the
+   normal FeaturedStudy row, wrapped in a stage: the row, the room the display
+   needs above and below it, and the canvas the display is drawn on. */
+
+.armour-stage {
+  position: relative;
+  /* The same space as between any two rows. */
+  margin-top: clamp(3.5rem, 8vw, 6rem);
+}
+
+/* Room for a display taller than the row. Only for visitors who get the live
+   display, and only made while the row is still below the screen, so nothing
+   the reader sees moves when it arrives. */
+.armour-stage--armed {
+  padding-block: clamp(4rem, calc(40vh - 12rem), 16rem);
+}
+
+/* The canvas sits in the page and scrolls with it; the script only sizes it.
+   It never takes a touch or a click: the image link under it still does. */
+.armour-stage__canvas {
+  position: absolute;
+  z-index: 1;
+  display: block;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.5s var(--ease);
+}
+
+.armour-stage--live .armour-stage__canvas {
+  opacity: 1;
+}
+
+/* Text and links are always above the canvas, and the canvas stops short of
+   them, so nothing drawn can cover them. */
+.armour-stage--armed .featured-study__content {
+  position: relative;
+  z-index: 2;
+}
+
+/* The display takes the image's place. Its space keeps its size but has no
+   image and no frame, from the start: nothing else is shown there first. */
+.armour-stage--clear .featured-study__media {
+  border-color: transparent;
+  background-color: transparent;
+  box-shadow: none;
+}
+
+/* Phones and tablets: the display stands above the text, on the image's
+   space, so it needs its room above the row only. */
+@media (max-width: 639px), (max-width: 900px) and (min-height: 521px) {
+  .armour-stage--armed {
+    padding-block: clamp(8rem, calc(83vw + 2rem), 22rem) 0;
+  }
+}
+
+/* A short, narrow screen: the image's space is already most of its height. */
+@media (max-width: 639px) and (max-height: 520px) {
+  .armour-stage--armed {
+    padding-block: 2rem 0;
+  }
+}

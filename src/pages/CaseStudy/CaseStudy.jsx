@@ -117,6 +117,7 @@ const CaseStudy = () => {
           >
             <ProjectImage
               image={study.image}
+              illustration={study.illustration}
               alt={study.imageAlt ?? `${study.title} preview`}
               eager
               sizes={caseStudyHeroSizes}

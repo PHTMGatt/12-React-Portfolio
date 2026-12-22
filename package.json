@@ -6,7 +6,7 @@
   "type": "module",
   "scripts": {
     "test": "node --test scripts/*.test.mjs",
-    "test:browser": "node scripts/browser-smoke.mjs && node scripts/artwork-browser-check.mjs && node scripts/artwork-delivery-browser-check.mjs && node scripts/route-metadata-browser-check.mjs && node scripts/font-browser-check.mjs && node scripts/delivery-browser-check.mjs",
+    "test:browser": "node scripts/browser-smoke.mjs && node scripts/artwork-browser-check.mjs && node scripts/artwork-delivery-browser-check.mjs && node scripts/route-metadata-browser-check.mjs && node scripts/font-browser-check.mjs && node scripts/delivery-browser-check.mjs && node scripts/accessibility-browser-check.mjs",
     "dev": "vite",
     "build": "vite build",
     "start": "vite preview --host",
@@ -25,13 +25,15 @@
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
     "react-icons": "^5.5.0",
-    "react-router-dom": "^7.18.4"
+    "react-router-dom": "^7.18.4",
+    "three": "0.169.0"
   },
   "devDependencies": {
     "@eslint/js": "^9.19.0",
     "@types/react": "^19.0.8",
     "@types/react-dom": "^19.0.3",
     "@vitejs/plugin-react": "^4.3.4",
+    "axe-core": "4.14.1",
     "eslint": "^9.19.0",
     "eslint-plugin-react": "^7.37.4",
     "eslint-plugin-react-hooks": "^5.0.0",

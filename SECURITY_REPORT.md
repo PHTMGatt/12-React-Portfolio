@@ -1,6 +1,6 @@
 # 12-React-Portfolio: 27-point security report
 
-- **Date:** 2026-11-09, branch `claude-forge` (identical to `origin/main` at the start)
+- **Date:** 2026-11-09, branch `claude-forge` (identical to `origin/main` at the start). Items 14 and 26 updated 2026-12-22.
 - **What it is:** a static Vite/React portfolio. There is no backend, database, login or uploads, so most server items are N/A. The contact form calls EmailJS straight from the browser.
 - **Scope:** code in this repo only. Render and EmailJS dashboard settings were not inspected.
 
@@ -44,7 +44,7 @@ No deploy step exists in CI and there is no `render.yaml`, so pushing to `claude
 | 11 | Env/config security | PASS after fix | `.env` now gitignored and enforced by CI. |
 | 12 | Rate limiting | UNVERIFIED | Contact-form spam control is EmailJS-side. |
 | 13 | CORS | N/A | Static site. |
-| 14 | Security headers / CSP | UNVERIFIED | Static hosting headers are set in Render, not in this repo (no meta CSP in `index.html`). |
+| 14 | Security headers / CSP | PASS | Set in this repo (`scripts/security-headers.mjs`) and sent by the preview server on Render: CSP, HSTS, nosniff, frame, referrer, permissions and cross-origin policies. Covered by `scripts/security-headers.test.mjs`. |
 | 15 | Session cookies | N/A | None. |
 | 16 | CSRF | N/A | No authenticated actions. |
 | 17 | Password reset | N/A | None. |
@@ -56,12 +56,12 @@ No deploy step exists in CI and there is no `render.yaml`, so pushing to `claude
 | 23 | Exposed files / source maps | PASS (partial) | Public folder holds only icons, robots, sitemap and a preview image. |
 | 24 | Git history secret scan | **FAIL (known, open)** | [docs/SECURITY-TODO.md](docs/SECURITY-TODO.md): a The One API key was committed in `f4999e4` and is in history of every branch. Current files on this branch are clean (CI working-tree scan). **Owner action: revoke or rotate the key.** The nightly history scan also found a second historical key, an email-validation API key in `src/pages/Contact/Contact.jsx` (commits f4999e4, be4c214; allowlisted in `.gitleaks.toml` as known). Revoke it too. Not done by me, since rotation needs the owner. |
 | 25 | Revoke/rotate plan | OPEN | Same item. Checklist is in SECURITY-TODO.md. |
-| 26 | Full review | PASS (partial) | Small static surface. |
+| 26 | Full review | PASS (partial) | Small static surface. CodeQL scans the code and the workflows on every pull request since 2026-12-22. |
 | 27 | Rerun tests, report | PASS (CI) | CI is the reference; see the status above. |
 
 ## Outcome
 
-GO for the static site as far as checked. The one open item that matters is rotating the exposed The One API key (item 24/25). Also open: `sharp` major upgrade, and confirming EmailJS domain allow-listing.
+**NO-GO at the HIGH level until the owner revokes the two exposed keys** (items 24 and 25). In the 2026-12-22 HIGH run every scan passed (no high-risk ZAP alert); only this item stopped it. Also open: confirming EmailJS domain allow-listing.
 
 ## Pipeline levels (one reusable workflow)
 

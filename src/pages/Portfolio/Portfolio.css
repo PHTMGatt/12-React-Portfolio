@@ -11,8 +11,10 @@
   text-transform: uppercase;
 }
 
-/* Case-study tiles: four across on wide screens, two by two below that, so
-   the set never leaves a lone tile on its own row. */
+/* Case-study tiles: one row of four compact cards, built like the project
+   cards below (picture, kicker, title, one line, chips, one action) so every
+   card on the page has the same shape (Bryen, 2026-12-21: shorter, uniform,
+   featured in one line). */
 .study-tiles {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -22,6 +24,7 @@
 .study-tile {
   display: flex;
   flex-direction: column;
+  min-width: 0;
   overflow: hidden;
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
@@ -39,7 +42,8 @@
 }
 
 .study-tile__media {
-  aspect-ratio: 16 / 9;
+  position: relative;
+  aspect-ratio: 12 / 5;
   overflow: hidden;
   background: var(--surface-sunken);
   border-bottom: 1px solid var(--border);
@@ -60,35 +64,90 @@
   display: flex;
   flex: 1;
   flex-direction: column;
-  gap: 0.45rem;
-  padding: 1.2rem 1.25rem 1.3rem;
+  gap: 0.4rem;
+  padding: 0.95rem 1.05rem 0.8rem;
 }
 
 .study-tile__kicker {
+  overflow: hidden;
   color: var(--accent);
-  font-size: 0.8rem;
+  font-size: 0.74rem;
   font-weight: 700;
   letter-spacing: 0.08em;
+  text-overflow: ellipsis;
   text-transform: uppercase;
+  white-space: nowrap;
 }
 
 .study-tile h3 {
-  font-size: 1.2rem;
+  font-size: 1.08rem;
 }
 
-.study-tile__body > p:not(.study-tile__kicker) {
+.study-tile__summary {
+  display: -webkit-box;
+  overflow: hidden;
   color: var(--text-muted);
-  font-size: 0.93rem;
-  line-height: 1.6;
+  font-size: 0.88rem;
+  line-height: 1.5;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
 }
 
-.study-tile .text-link {
+.study-tile__action {
   margin-top: auto;
-  padding-top: 0.5rem;
+  padding: 0.7rem 1.05rem 0.85rem;
+  border-top: 1px solid var(--border);
 }
 
 .study-tile:hover .text-link svg {
   transform: translateX(3px);
+}
+
+/* Chips stay on one line in every card, so all cards are the same height;
+   the full list is on the case study. */
+.study-tile__chips,
+.work-grid .chip-list {
+  flex-wrap: nowrap;
+  overflow: hidden;
+  mask-image: linear-gradient(to right, #000 85%, transparent);
+}
+
+.study-tile__chips .chip,
+.work-grid .chip-list .chip {
+  flex: 0 0 auto;
+}
+
+/* Project cards in the list: the same compact build. */
+.work-grid .project-card__media {
+  aspect-ratio: 12 / 5;
+}
+
+.work-grid .project-card__body {
+  gap: 0.4rem;
+  padding: 0.95rem 1.05rem 0.8rem;
+}
+
+.work-grid .project-card__summary {
+  display: -webkit-box;
+  margin-bottom: 0.2rem;
+  overflow: hidden;
+  font-size: 0.88rem;
+  line-height: 1.5;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  min-height: 3em;
+}
+
+.work-grid .project-card__note {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.work-grid .project-card__actions {
+  padding: 0.7rem 1.05rem 0.85rem;
 }
 
 /* Filter + grid */
@@ -163,6 +222,8 @@
 .work-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
+  /* Every row as tall as the tallest card, so all cards match. */
+  grid-auto-rows: 1fr;
   gap: 1.25rem;
 }
 
@@ -245,9 +306,31 @@
   margin-top: 1.25rem;
 }
 
+/* Below four comfortable columns the row stays one line and swipes
+   sideways, snapping card by card; the page itself never scrolls sideways. */
 @media (max-width: 1100px) {
   .study-tiles {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: none;
+    grid-auto-columns: minmax(260px, 40%);
+    grid-auto-flow: column;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    padding-bottom: 0.75rem;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: thin;
+  }
+
+  .study-tile {
+    scroll-snap-align: start;
+  }
+
+  .study-tile:hover {
+    transform: none;
+  }
+
+  /* The row clips what sticks out of it, so the focus ring goes inside. */
+  .study-tile:focus-visible {
+    outline-offset: -3px;
   }
 }
 
@@ -258,9 +341,12 @@
 }
 
 @media (max-width: 640px) {
-  .work-grid,
-  .study-tiles {
+  .work-grid {
     grid-template-columns: 1fr;
+  }
+
+  .study-tiles {
+    grid-auto-columns: 82%;
   }
 
   .filter-group {

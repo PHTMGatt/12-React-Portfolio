@@ -42,6 +42,8 @@ const Portfolio = () => {
         <h2 id="studies-title" className="work__subheading">
           Case studies
         </h2>
+        {/* One row: four across on wide screens, a swipeable row on phones.
+            Same build as the project cards below, so the page reads as one set. */}
         <div className="study-tiles">
           {listedCaseStudies.map((study, index) => (
             <Link key={study.slug} to={`/work/${study.slug}`} className="study-tile"
@@ -51,6 +53,7 @@ const Portfolio = () => {
                     opens, so it loads straight away instead of lazily. */}
                 <ProjectImage
                   image={study.image}
+                  illustration={study.illustration}
                   alt=""
                   eager={index === 0}
                   sizes={studyTileSizes}
@@ -62,11 +65,20 @@ const Portfolio = () => {
               <div className="study-tile__body">
                 <p className="study-tile__kicker">{study.kicker}</p>
                 <h3 id={`study-${study.slug}`} tabIndex={-1} data-route-fragment="">{study.title}</h3>
-                <p>{study.tagline}</p>
-                <span className="text-link">
-                  Read case study <ArrowRight size={16} aria-hidden="true" />
-                </span>
+                <p className="study-tile__summary">{study.tagline}</p>
+                {study.stack?.length > 0 && (
+                  <ul className="chip-list study-tile__chips" aria-label={`${study.title} technologies`}>
+                    {study.stack.map((tech) => (
+                      <li key={tech} className="chip">
+                        {tech}
+                      </li>
+                    ))}
+                  </ul>
+                )}
               </div>
+              <span className="study-tile__action text-link">
+                Read case study <ArrowRight size={16} aria-hidden="true" />
+              </span>
             </Link>
           ))}
         </div>

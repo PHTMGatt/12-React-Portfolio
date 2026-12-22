@@ -4,7 +4,7 @@ import { useState } from 'react';
 // there is none. Both fill the parent's fixed 16:9 box, so cards never
 // shift while images load. The summary repeats text that is already next to
 // it on every page, so it is hidden from assistive technology.
-const ProjectImage = ({ image, alt, sizes, eager = false, className = '', title, stack = [], summary }) => {
+const ProjectImage = ({ image, alt, sizes, eager = false, className = '', title, stack = [], summary, illustration = image?.illustration }) => {
   const [failure, setFailure] = useState(null);
   const currentFailure = failure?.src === image?.src ? failure : null;
   const imageUnavailable = !image || (currentFailure && !currentFailure.retryDefault);
@@ -26,7 +26,7 @@ const ProjectImage = ({ image, alt, sizes, eager = false, className = '', title,
   const detail = image.fit === 'detail';
   const reserveShape = detail && image.width && image.height ? { aspectRatio: `auto ${image.width} / ${image.height}` } : undefined;
 
-  return (
+  const picture = (
     <img
       className={`project-shot${detail ? ' project-shot--detail' : ''} ${className}`.trim()}
       style={reserveShape}
@@ -45,6 +45,15 @@ const ProjectImage = ({ image, alt, sizes, eager = false, className = '', title,
         setFailure({ src: image.src, retryDefault });
       }}
     />
+  );
+  if (!illustration) return picture;
+
+  // Says plainly that this is not a screenshot. The alt text says it too.
+  return (
+    <>
+      {picture}
+      <span className="project-illustration" aria-hidden="true">Illustration</span>
+    </>
   );
 };
 

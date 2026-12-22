@@ -10,6 +10,7 @@ import zombiesHubArt from '../assets/photos/generated/Zombies Hub.png.js';
 import fairwayFinderArt from '../assets/photos/generated/Fairway Finder.png.js';
 import dailyBytesArt from '../assets/photos/generated/Daily Bytes.png.js';
 import clashSuiteArt from '../assets/photos/generated/Clash Suite.webp.js';
+import moddingShowcaseArt from '../assets/photos/generated/3D Modding Showcase.webp.js';
 
 export const caseStudies = [
   {
@@ -39,7 +40,9 @@ export const caseStudies = [
     title: 'Fairway Finder',
     tagline: 'A golf trip planner that puts courses, routes, weather and handicaps in one app.',
     image: fairwayFinderArt,
-    imageAlt: 'Fairway Finder home page with a Start a Round button and a link to see a sample round.',
+    // Drawn, not a capture (see `illustration` in screenshots.js).
+    illustration: true,
+    imageAlt: 'Illustration of a Fairway Finder home page with a course search bar, local weather, featured course cards and a map of nearby courses.',
     role: 'Primary developer on a five-person project.',
     stack: ['React', 'TypeScript', 'Apollo GraphQL', 'Node.js', 'Express', 'MongoDB', 'JWT', 'Google Maps API'],
     links: [
@@ -90,6 +93,25 @@ export const caseStudies = [
       { value: '2', label: 'independent Discord bots; the installer defines a systemd service for each' },
       { value: '1×', label: 'each alert threshold fires once per war, unless the bot restarts' },
       { value: '4', label: 'moderator commands that check Discord permissions before they run' },
+    ],
+  },
+  {
+    slug: '3d-modding-showcase',
+    kicker: 'Front-end · 3D on the web',
+    title: 'Forge & Mod: 3D Modding Showcase',
+    tagline: 'A gallery for game mods and 3D assets, with an interactive model viewer, before-and-after comparisons and a headless Blender pipeline behind it.',
+    image: moddingShowcaseArt,
+    imageAlt: 'The showcase viewer open on the Ivory Dragon Mask v2 remaster, with light rigs and asset details',
+    role: 'Solo project: the 3D assets and mods, the viewer, and the Blender export pipeline. One model was finished by a commissioned designer; each asset is labelled with who made it.',
+    stack: ['React', 'Vite', 'model-viewer', 'Blender (Python)', 'Node.js', 'Vitest'],
+    // Private repository and no public deployment yet: no links. Kept out of the
+    // Work page's case-study strip until it has a live demo.
+    links: [],
+    unlisted: true,
+    highlights: [
+      { value: '5', label: 'AI-generated remasters with a v1 / v2 toggle' },
+      { value: '3.6 MB', label: 'largest remaster: Draco geometry, WebP textures' },
+      { value: '4', label: 'rights labels, so every asset says who made it' },
     ],
   },
 ];
