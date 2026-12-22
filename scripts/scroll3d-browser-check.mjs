@@ -168,10 +168,17 @@ try {
     // Nothing here may trap the keyboard or cover what has focus.
     const link = stage.locator('a.btn-primary');
     await link.focus();
-    await page.waitForTimeout(900);
+    // The site scrolls smoothly to what has focus: measure once it has stopped.
+    await page.evaluate(async () => {
+      for (let still = 0, last = scrollY, tries = 0; still < 5 && tries < 100; tries += 1) {
+        await new Promise((resolve) => setTimeout(resolve, 100));
+        still = scrollY === last ? still + 1 : 0;
+        last = scrollY;
+      }
+    });
     const box = await link.boundingBox();
     assert(await link.evaluate((node) => node === document.activeElement), `${viewport.name}: the armour row's link takes focus`);
-    assert(box.y >= 0 && box.y + box.height <= viewport.height, `${viewport.name}: the focused link is on the screen`);
+    assert(box.y >= 0 && box.y + box.height <= viewport.height, `${viewport.name}: the focused link is on the screen (${JSON.stringify(box)})`);
     assert(
       await link.evaluate((node) => {
         const rect = node.getBoundingClientRect();
