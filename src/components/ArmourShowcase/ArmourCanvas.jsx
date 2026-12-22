@@ -14,7 +14,7 @@ const SMOOTH_MS = 260;
 // The ?slash prototype sheathes the katana on the samurai's back.
 const ending = typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('slash') ? 'back' : 'side';
 // Phones and tablets stack the image above the text.
-const STACKED = '(max-width: 900px)';
+const STACKED = '(max-width: 639px), (max-width: 900px) and (min-height: 521px)';
 
 const box = (rect) => ({ left: rect.left, top: rect.top, right: rect.right, bottom: rect.bottom });
 

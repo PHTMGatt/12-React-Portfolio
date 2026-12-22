@@ -64,15 +64,14 @@
 
 /* Phones and tablets: the display stands above the text, on the image's
    space, so it needs its room above the row only. */
-@media (max-width: 900px) {
+@media (max-width: 639px), (max-width: 900px) and (min-height: 521px) {
   .armour-stage--armed {
     padding-block: clamp(8rem, calc(83vw + 2rem), 22rem) 0;
   }
 }
 
-/* A short, wide screen (a phone on its side): the image's space is already
-   taller than the screen. */
-@media (max-width: 900px) and (max-height: 520px) {
+/* A short, narrow screen: the image's space is already most of its height. */
+@media (max-width: 639px) and (max-height: 520px) {
   .armour-stage--armed {
     padding-block: 2rem 0;
   }

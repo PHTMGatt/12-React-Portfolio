@@ -114,7 +114,10 @@
   margin-top: 1.5rem;
 }
 
-@media (max-width: 900px) {
+/* Stacked on phones and tablets. A phone on its side keeps two columns: across
+   the full width the picture would be taller than the screen. ArmourCanvas.jsx
+   and ArmourShowcase.css use the same query. */
+@media (max-width: 639px), (max-width: 900px) and (min-height: 521px) {
   .featured-study {
     grid-template-columns: 1fr;
   }
@@ -124,7 +127,7 @@
   }
 }
 
-@media (max-width: 480px) {
+@media (max-width: 480px), (max-width: 900px) and (max-height: 520px) {
   .featured-study__stats {
     grid-template-columns: 1fr;
   }
@@ -136,7 +139,9 @@
   }
 
   .featured-study__stats dt {
-    min-width: 2.5rem;
+    /* One column for every value, wide enough for the longest. */
+    flex: 0 0 4.5rem;
+    white-space: nowrap;
   }
 
   /* GitHub and Live share a row; the case study keeps its own. */
