@@ -46,7 +46,9 @@ export function backdropPose(progress, aspect = 16 / 9) {
     z: -0.6 + 0.6 * p,
     // Level at first, point down by the end.
     tilt: (Math.PI / 2) * ease(clamp01(p / 0.9)) + 0.25 * (1 - p),
-    yaw: -0.35 + Math.PI * 2.5 * (1 - p),
-    roll: 0,
+    // The turn is around the blade itself. Turning it around the upright axis
+    // would point it at the reader, and only the pommel would show.
+    yaw: -0.35,
+    roll: Math.PI * 2.5 * (1 - p),
   };
 }

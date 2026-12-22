@@ -19,7 +19,9 @@ test('backdrop: faint, hidden outside its run, and never jumps', () => {
     for (const p of steps(0, 1, 0.002)) {
       const pose = backdropPose(p, aspect);
       assert.ok(pose.opacity <= STRENGTH + 1e-9, 'never stronger than STRENGTH');
-      for (const key of ['x', 'y', 'z', 'tilt', 'yaw']) assert.ok(Math.abs(pose[key] - before[key]) < 0.05, `${key} at ${p}`);
+      for (const key of ['x', 'y', 'z', 'tilt', 'yaw', 'roll']) assert.ok(Math.abs(pose[key] - before[key]) < 0.05, `${key} at ${p}`);
+      // Always broadside: turned to face the reader, only its pommel would show.
+      assert.ok(Math.abs(Math.cos(pose.yaw)) > 0.9, `the blade is seen at full length at ${p}`);
       // Its middle stays on the screen while it can be seen.
       if (pose.opacity > 0.05) assert.ok(Math.abs(pose.y) < HALF_HEIGHT + LENGTH / 2 && Math.abs(pose.x) < HALF_HEIGHT * aspect);
       before = pose;
