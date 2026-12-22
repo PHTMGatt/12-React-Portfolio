@@ -41,7 +41,9 @@ These visitors see the normal pictures and download no three.js and no model:
 - data saver is on, or the connection is reported as 2G or slower
 - the browser reports fewer than 4 CPU cores or less than 4 GB of memory
 
-Browsers that don't report cores or memory are treated as capable. If the armour fails to load, the row keeps its picture; if the katana fails, it is left out.
+Everyone else never sees the armour row's picture, not even while the armour loads: its space stays empty until the armour is drawn.
+
+Browsers that don't report cores or memory are treated as capable. If the armour fails to load, the row shows its picture; if the katana fails, it is left out.
 
 ## Models and rights
 

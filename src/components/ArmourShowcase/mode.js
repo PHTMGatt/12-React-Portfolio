@@ -1,3 +1,9 @@
+// While it is being decided, and for everyone who gets the live display, the
+// row's picture is not put on the page at all: the space stays empty until the
+// armour is drawn. Otherwise the picture flashes up first on every visit
+// (Bryen, 2026-12-22). `reason` is chooseMode's, or why the display was lost.
+export const showsPicture = (reason) => reason !== 'deciding' && reason !== 'capable';
+
 // Who gets the live armour display and who keeps the row's normal image. Pure,
 // so the node tests cover it directly.
 export function chooseMode({

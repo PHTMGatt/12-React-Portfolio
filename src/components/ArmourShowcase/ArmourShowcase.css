@@ -37,29 +37,12 @@
   z-index: 2;
 }
 
-/* The display takes the image's place: the image and its frame fade out as
-   the display fades in, and keep their space. */
-.armour-stage .featured-study__media {
-  transition:
-    border-color 0.5s var(--ease),
-    background-color 0.5s var(--ease),
-    box-shadow 0.5s var(--ease);
-}
-
-.armour-stage .featured-study__media img {
-  transition:
-    opacity 0.5s var(--ease),
-    transform 0.6s var(--ease);
-}
-
-.armour-stage--live .featured-study__media {
+/* The display takes the image's place. Its space keeps its size but has no
+   image and no frame, from the start: nothing else is shown there first. */
+.armour-stage--clear .featured-study__media {
   border-color: transparent;
   background-color: transparent;
   box-shadow: none;
-}
-
-.armour-stage--live .featured-study__media img {
-  opacity: 0;
 }
 
 /* Phones and tablets: the display stands above the text, on the image's

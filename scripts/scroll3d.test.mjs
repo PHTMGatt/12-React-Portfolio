@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile, stat } from 'node:fs/promises';
-import { chooseMode } from '../src/components/ArmourShowcase/mode.js';
+import { chooseMode, showsPicture } from '../src/components/ArmourShowcase/mode.js';
 
 const read = (path) => readFile(new URL(`../${path}`, import.meta.url), 'utf8');
 const capable = { webgl: true, hardwareConcurrency: 8, deviceMemory: 8 };
@@ -21,6 +21,18 @@ test('scroll 3D: every opt-out signal keeps the pictures', () => {
   assert.equal(chooseMode({ ...capable, hardwareConcurrency: 2 }).reason, 'low-power');
   assert.equal(chooseMode({ ...capable, deviceMemory: 2 }).reason, 'low-power');
   assert.equal(chooseMode().mode, 'static');
+});
+
+// Bryen saw the row's old picture flash up before the armour (2026-12-22).
+test('scroll 3D: the armour row never shows its picture while the armour is on its way, or in place', async () => {
+  assert.equal(showsPicture('deciding'), false);
+  assert.equal(showsPicture(chooseMode(capable).reason), false);
+  for (const reason of ['reduced-motion', 'no-webgl', 'save-data', 'slow-network', 'low-power', 'no-model', 'scene-failed', 'display-failed']) {
+    assert.equal(showsPicture(reason), true, `${reason} keeps the picture`);
+  }
+  // Not hidden, not faded: it is not on the page, so it is never fetched.
+  assert.match(await read('src/components/ArmourShowcase/ArmourShowcase.jsx'), /picture=\{picture\}/);
+  assert.match(await read('src/components/FeaturedStudy/FeaturedStudy.jsx'), /\{picture && \(\s*<ProjectImage/);
 });
 
 test('scroll 3D: the katana model stays within its budget', async () => {

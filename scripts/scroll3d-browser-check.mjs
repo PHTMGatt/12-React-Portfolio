@@ -40,20 +40,36 @@ const open = async (viewport, { path = '/', reducedMotion = 'no-preference', ini
     Object.defineProperty(Navigator.prototype, 'hardwareConcurrency', { get: () => 8, configurable: true });
     Object.defineProperty(Navigator.prototype, 'deviceMemory', { get: () => 8, configurable: true });
   });
+  // Anything shown in the armour's space before the armour itself is noted, at
+  // every change of the page and not only when a test looks.
+  await context.addInitScript(() => {
+    window.shownTooEarly = [];
+    new MutationObserver(() => {
+      const stage = document.querySelector('.armour-stage');
+      const reason = stage?.dataset.armourReason;
+      if (reason !== 'deciding' && reason !== 'capable') return;
+      const shown = stage.querySelector('.featured-study__media').firstElementChild;
+      if (shown) window.shownTooEarly.push(`${reason}: ${shown.outerHTML.slice(0, 120)}`);
+    }).observe(document, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-armour-reason', 'data-armour-state'] });
+  });
   if (init) await context.addInitScript(init);
   const page = await context.newPage();
   const errors = [];
   const sceneRequests = [];
+  // The armour row's old picture, asked for by the home page (its own case
+  // study does show it).
+  const oldPicture = [];
   page.on('pageerror', (error) => errors.push(error.message));
   page.on('console', (message) => {
     if (message.type() === 'error') errors.push(message.text());
   });
   page.on('request', (request) => {
     if (/backdropScene|armourScene|\.glb/.test(request.url())) sceneRequests.push(request.url());
+    if (/3D(%20| )Modding/.test(request.url()) && new URL(page.url()).pathname === '/') oldPicture.push(request.url());
   });
   await page.goto(`${base}${path}`);
   await page.locator('h1').first().waitFor();
-  return { context, page, errors, sceneRequests };
+  return { context, page, errors, sceneRequests, oldPicture };
 };
 
 const rows = '.featured-study__media';
@@ -80,7 +96,7 @@ const waitForPicture = (page, index) =>
   page.waitForFunction(
     ([selector, i]) => {
       const img = document.querySelectorAll(selector)[i].querySelector('img');
-      return img.complete && img.naturalWidth > 0;
+      return img?.complete && img.naturalWidth > 0;
     },
     [rows, index],
     { timeout: 10000 }
@@ -91,7 +107,7 @@ try {
 
   let armour = '';
   for (const viewport of viewports) {
-    const { context, page, errors, sceneRequests } = await open(viewport);
+    const { context, page, errors, sceneRequests, oldPicture } = await open(viewport);
     await page.waitForTimeout(1200);
     assert.deepEqual(sceneRequests, [], `${viewport.name}: nothing 3D loads at the top of the page`);
 
@@ -126,6 +142,15 @@ try {
       await placeRow(page, 3);
       await page.waitForTimeout(2000);
       armour = 'live';
+      // Away and back again: the armour is loaded afresh each time.
+      await stage.locator('a.btn-primary').click();
+      await page.waitForURL(/\/work\//);
+      await page.goBack();
+      await page.locator('.armour-stage').waitFor({ state: 'attached' });
+      await placeRow(page, 3);
+      await page.locator('.armour-stage[data-armour-state="live"]').waitFor({ timeout: 45000 });
+      await page.waitForTimeout(2000);
+      assert.deepEqual(oldPicture, [], `${viewport.name}: the old picture is never fetched for the armour's space`);
     } else {
       assert.equal(reason, 'no-model', `${viewport.name}: a capable browser only misses the armour when its models are not in the build`);
       assert.equal(await page.locator('.armour-stage__canvas').count(), 0, `${viewport.name}: no canvas without the models`);
@@ -134,6 +159,7 @@ try {
       await page.waitForTimeout(700);
       armour = 'its picture (models not in this build)';
     }
+    assert.deepEqual(await page.evaluate(() => window.shownTooEarly), [], `${viewport.name}: nothing is shown in the armour's space before the armour`);
     assert((await detail(page.locator(rows).nth(3))) > 5, `${viewport.name}: the armour row is not an empty box`);
     await page.screenshot({ path: `artifacts/scroll3d/armour-${viewport.name}.png` });
 
