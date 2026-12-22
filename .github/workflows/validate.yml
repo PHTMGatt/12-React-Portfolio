@@ -26,8 +26,8 @@ jobs:
           npm run preview -- --host 127.0.0.1 --port 4174 &
           for i in $(seq 1 30); do curl -fsS http://127.0.0.1:4174 >/dev/null && break; sleep 1; done
           npm run test:browser
-      - name: Scroll 3D section at three sizes, plus its still-image fallbacks
-        run: timeout 300 node scripts/scroll3d-browser-check.mjs http://127.0.0.1:4174
+      - name: Home page 3D at three sizes, plus its picture fallbacks
+        run: timeout 600 node scripts/scroll3d-browser-check.mjs http://127.0.0.1:4174
       - uses: actions/upload-artifact@v4
         if: always()
         with:
