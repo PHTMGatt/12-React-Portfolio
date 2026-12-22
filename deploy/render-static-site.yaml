@@ -63,6 +63,12 @@ services:
         name: Referrer-Policy
         value: "strict-origin-when-cross-origin"
       - path: /*
+        name: Cross-Origin-Opener-Policy
+        value: "same-origin"
+      - path: /*
+        name: Cross-Origin-Resource-Policy
+        value: "same-origin"
+      - path: /*
         name: Permissions-Policy
         value: "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
       - path: /*

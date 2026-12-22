@@ -139,7 +139,12 @@
     min-width: 2.5rem;
   }
 
+  /* GitHub and Live share a row; the case study keeps its own. */
   .featured-study__actions .btn {
-    flex: 1 1 100%;
+    flex: 1 1 calc(50% - 0.75rem);
+  }
+
+  .featured-study__actions .btn-primary {
+    flex-basis: 100%;
   }
 }
