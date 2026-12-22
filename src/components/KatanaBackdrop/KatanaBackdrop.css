@@ -1,0 +1,91 @@
+/* The katana behind the featured rows: a layer under everything in the work
+   section, with a canvas that stays on the screen while the rows go by. The
+   section is its own stacking context (About.css), so z-index -1 is above the
+   page's background and below every row. */
+.katana-backdrop {
+  position: absolute;
+  /* The full width of the screen, not just the content column, so the blade
+     is never cut off at the column's edge (the body clips sideways overflow). */
+  top: 0;
+  bottom: 0;
+  left: calc(50% - 50vw);
+  width: 100vw;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.katana-backdrop__canvas {
+  position: sticky;
+  top: 0;
+  display: block;
+  width: 100%;
+  height: 100vh;
+  height: 100lvh;
+  opacity: 0;
+}
+
+/* ?slash prototype: while the katana cuts an image it passes in front. */
+.katana-backdrop--front {
+  z-index: 3;
+}
+
+/* In front of a bright image the ivory blade needs an edge to read. */
+.katana-backdrop--front .katana-backdrop__canvas {
+  filter: drop-shadow(0 6px 10px rgb(0 0 0 / 0.65));
+}
+
+.slash-ready {
+  position: relative;
+}
+
+.slash-ready img {
+  transition: none;
+}
+
+/* A 45-degree torn cut, top corner to the opposite bottom side (Bryen: a
+   zig-zag down the page, never flat): matching teeth on both halves, so the
+   image is seamless whenever they are together. The halves tear sideways. */
+.slash-ready .slash-half--a {
+  clip-path: polygon(0 0, 78.0% 0.0%, 75.73% 8.33%, 66.67% 16.67%, 66.4% 25.0%, 57.33% 33.33%, 57.07% 41.67%, 48.0% 50.0%, 47.73% 58.33%, 38.67% 66.67%, 38.4% 75.0%, 29.33% 83.33%, 29.07% 91.67%, 22.0% 100.0%, 0 100%);
+  transform: translateX(calc(var(--slash-split, 0) * -14px)) rotate(calc(var(--slash-split, 0) * -2deg));
+  transform-origin: 0% 100%;
+}
+
+.slash-ready .slash-half--b {
+  position: absolute;
+  inset: 0;
+  clip-path: polygon(100% 0, 100% 100%, 22.0% 100.0%, 29.07% 91.67%, 29.33% 83.33%, 38.4% 75.0%, 38.67% 66.67%, 47.73% 58.33%, 48.0% 50.0%, 57.07% 41.67%, 57.33% 33.33%, 66.4% 25.0%, 66.67% 16.67%, 75.73% 8.33%, 78.0% 0.0%);
+  transform: translateX(calc(var(--slash-split, 0) * 14px)) rotate(calc(var(--slash-split, 0) * 2deg));
+  transform-origin: 100% 0%;
+}
+
+.slash-ready--mirror .slash-half--a {
+  clip-path: polygon(0 0, 22.0% 0.0%, 29.07% 8.33%, 29.33% 16.67%, 38.4% 25.0%, 38.67% 33.33%, 47.73% 41.67%, 48.0% 50.0%, 57.07% 58.33%, 57.33% 66.67%, 66.4% 75.0%, 66.67% 83.33%, 75.73% 91.67%, 78.0% 100.0%, 0 100%);
+  transform-origin: 0% 0%;
+}
+
+.slash-ready--mirror .slash-half--b {
+  clip-path: polygon(100% 0, 100% 100%, 78.0% 100.0%, 75.73% 91.67%, 66.67% 83.33%, 66.4% 75.0%, 57.33% 66.67%, 57.07% 58.33%, 48.0% 50.0%, 47.73% 41.67%, 38.67% 33.33%, 38.4% 25.0%, 29.33% 16.67%, 29.07% 8.33%, 22.0% 0.0%);
+  transform-origin: 100% 100%;
+}
+
+/* The cut: a bright hairline drawn down behind the blade's point. */
+.slash-ready::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 78%;
+  width: 2px;
+  height: calc(var(--slash-cut, 0) * 141.1%);
+  background: linear-gradient(to bottom, rgb(125 211 252 / 0.9), rgb(255 255 255 / 0.95));
+  box-shadow: 0 0 12px rgb(125 211 252 / 0.8);
+  opacity: var(--slash-line, 0);
+  transform: rotate(44.9deg);
+  transform-origin: 50% 0%;
+  pointer-events: none;
+}
+
+.slash-ready--mirror::after {
+  left: 22%;
+  transform: rotate(-44.9deg);
+}

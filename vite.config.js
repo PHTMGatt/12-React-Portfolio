@@ -4,10 +4,9 @@ import react from '@vitejs/plugin-react'
 import routeMetadataPlugin from './scripts/route-metadata-plugin.mjs'
 import assetCachePlugin from './scripts/asset-cache-plugin.mjs'
 
-// The scroll-driven 3D section on the home page is on unless the build sets
+// The home page's scroll-driven 3D is on unless the build sets
 // VITE_SCROLL_3D=false. The alias picks the module at resolve time, so with the
-// flag off nothing from src/components/Scroll3D/ (three.js, the model, the
-// still image) is resolved or emitted; scripts/scroll3d-flag-check.mjs proves it.
+// flag off none of it (three.js, the scenes, the models) is resolved or emitted; scripts/scroll3d-flag-check.mjs proves it.
 const scroll3dOn = (mode) => loadEnv(mode, fileURLToPath(new URL('.', import.meta.url)), 'VITE_').VITE_SCROLL_3D !== 'false'
 const scroll3dEntry = (on) =>
   fileURLToPath(new URL(`./src/components/Scroll3D/${on ? 'entry.jsx' : 'entry-off.js'}`, import.meta.url))
@@ -17,10 +16,6 @@ export default defineConfig(({ mode }) => ({
   plugins: [react(), assetCachePlugin(), routeMetadataPlugin()],
   resolve: {
     alias: { 'scroll3d-entry': scroll3dEntry(scroll3dOn(mode)) },
-  },
-  // A literal flag lets the home page's `=== 'true' &&` guard fold away.
-  define: {
-    'import.meta.env.VITE_SCROLL_3D': JSON.stringify(scroll3dOn(mode) ? 'true' : 'false'),
   },
   build: {
     // Terser packs the entry chunk ~3 kB gz tighter than esbuild, which keeps

@@ -2,10 +2,10 @@ import { chromium } from 'playwright';
 import fs from 'node:fs/promises';
 import { assertPortfolioTarget } from './target-check.mjs';
 
-// Home-page performance snapshot for the scroll-driven 3D prototype: LCP, CLS
-// (measured while scrolling the whole page, so the 3D section is reached),
+// Home-page performance snapshot for the scroll-driven 3D: LCP, CLS
+// (measured while scrolling the whole page, so the featured rows are reached),
 // JavaScript bytes and whether the 3D chunk loaded. Run it against a default
-// build and a VITE_SCROLL_3D=true build to compare before and after.
+// build and a VITE_SCROLL_3D=false build to compare before and after.
 //   node scripts/scroll3d-perf.mjs <base-url> <label> [runs]
 const base = process.argv[2] || 'http://127.0.0.1:4174';
 const label = process.argv[3] || 'run';
@@ -76,8 +76,8 @@ try {
           cls: window.__perf.cls,
           jsBytes: js.reduce((sum, r) => sum + (r.encodedBodySize || 0), 0),
           glbBytes: glb.reduce((sum, r) => sum + (r.encodedBodySize || 0), 0),
-          scene: Boolean(document.querySelector('[data-scroll3d-state="live"]')),
-          fallback: Boolean(document.querySelector('[data-scroll3d-state="static"]')),
+          scene: Boolean(document.querySelector('.katana-backdrop--shown')),
+          fallback: !document.querySelector('.katana-backdrop'),
         };
       });
       samples.push({ lcp, ...result });

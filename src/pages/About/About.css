@@ -349,3 +349,10 @@
     word-break: break-all;
   }
 }
+
+/* Its own stacking context, so the katana behind the featured rows
+   (KatanaBackdrop) sits above the page background and under every row. */
+.work-showcase {
+  position: relative;
+  isolation: isolate;
+}

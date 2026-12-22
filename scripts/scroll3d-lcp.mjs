@@ -34,7 +34,7 @@ for (let i = 0; i < N; i += 1) {
                 lcp: entry ? Math.round(entry.startTime) : null,
                 el: entry?.element ? `${entry.element.tagName}.${entry.element.className}` : 'none',
                 js: performance.getEntriesByType('resource').filter((r) => r.name.endsWith('.js')).map((r) => r.name.split('/').pop().replace(/-[\w-]{8}\.js$/, '')),
-                section: document.querySelectorAll('[data-scroll3d-state]').length,
+                section: document.querySelectorAll('.katana-backdrop--shown').length,
               });
             new PerformanceObserver((list) => done(list.getEntries().at(-1))).observe({ type: 'largest-contentful-paint', buffered: true });
             setTimeout(() => done(null), 1500);
@@ -49,6 +49,6 @@ for (const name of names) {
   const v = out[name].map((r) => r.lcp).filter((x) => x !== null).sort((a, b) => a - b);
   const els = [...new Set(out[name].map((r) => r.el))];
   console.log(`${name}: n=${v.length} median=${v[Math.floor(v.length / 2)]} min=${v[0]} max=${v.at(-1)} all=${v.join(',')}`);
-  console.log(`  LCP element: ${els.join(' | ')}; section mounted at load: ${Math.max(...out[name].map((r) => r.section))}`);
+  console.log(`  LCP element: ${els.join(' | ')}; katana mounted at load: ${Math.max(...out[name].map((r) => r.section))}`);
   console.log(`  JS at load: ${[...new Set(out[name].flatMap((r) => r.js))].join(', ')}`);
 }

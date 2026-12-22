@@ -4,13 +4,17 @@ import fs from 'node:fs/promises';
 import sharp from 'sharp';
 import { assertPortfolioTarget } from './target-check.mjs';
 
-// Checks the scroll-driven 3D prototype on a VITE_SCROLL_3D=true preview build:
-//   node scripts/scroll3d-browser-check.mjs http://127.0.0.1:4175
-// - capable browser: three.js loads only near the section, the canvas draws,
-//   and the pose changes with scroll; no console errors or sideways overflow
-// - reduced motion, no WebGL, low-power device: still image, no three.js
+// Checks the home page's scroll-driven 3D against a production build:
+//   node scripts/scroll3d-browser-check.mjs http://127.0.0.1:4174
+// - capable browser: nothing 3D loads at the top of the page; the katana is
+//   drawn behind the featured rows and follows the scroll; the armour row is
+//   live when its models are in the build and shows its picture when they are
+//   not; the page never moves on its own; keyboard focus gets past the rows;
+//   no console errors, no sideways scroll
+// - ?slash: every picture is on the screen before, during and after its cut
+// - reduced motion, no WebGL, low-power device: pictures only, nothing 3D loads
 // Screenshots go to artifacts/scroll3d/.
-const base = process.argv[2] || process.env.SCROLL3D_BASE_URL || 'http://127.0.0.1:4175';
+const base = process.argv[2] || process.env.SCROLL3D_BASE_URL || 'http://127.0.0.1:4174';
 await assertPortfolioTarget(base);
 
 const viewports = [
@@ -22,15 +26,19 @@ const viewports = [
 // CI has no GPU: allow Chromium's software WebGL renderer.
 const args = ['--enable-unsafe-swiftshader'];
 const browser = await chromium.launch({ headless: true, args }).catch(() => chromium.launch({ headless: true, channel: 'chrome', args }));
-await fs.mkdir('artifacts/scroll3d', { recursive: true });
 
-const open = async (viewport, { reducedMotion = 'no-preference', init } = {}) => {
+const open = async (viewport, { path = '/', reducedMotion = 'no-preference', init } = {}) => {
   const context = await browser.newContext({
     viewport: { width: viewport.width, height: viewport.height },
     isMobile: Boolean(viewport.mobile),
     hasTouch: Boolean(viewport.mobile),
     deviceScaleFactor: viewport.mobile ? 2 : 1,
     reducedMotion,
+  });
+  // The capable path must not depend on how many cores the test machine has.
+  await context.addInitScript(() => {
+    Object.defineProperty(Navigator.prototype, 'hardwareConcurrency', { get: () => 8, configurable: true });
+    Object.defineProperty(Navigator.prototype, 'deviceMemory', { get: () => 8, configurable: true });
   });
   if (init) await context.addInitScript(init);
   const page = await context.newPage();
@@ -41,159 +49,142 @@ const open = async (viewport, { reducedMotion = 'no-preference', init } = {}) =>
     if (message.type() === 'error') errors.push(message.text());
   });
   page.on('request', (request) => {
-    if (/katanaScene|\.glb/.test(request.url())) sceneRequests.push(request.url());
+    if (/backdropScene|armourScene|\.glb/.test(request.url())) sceneRequests.push(request.url());
   });
-  await page.goto(`${base}/`);
+  await page.goto(`${base}${path}`);
   await page.locator('h1').first().waitFor();
   return { context, page, errors, sceneRequests };
 };
 
-// The section mounts only when the reader is about two screens away: scroll to
-// the capability cards (just above it) and wait for it.
-const reach = async (page) => {
-  await page.locator('.capabilities').scrollIntoViewIfNeeded();
-  await page.locator('[data-scroll3d-state]').waitFor({ state: 'attached', timeout: 10000 });
+const rows = '.featured-study__media';
+const noSidewaysScroll = (page) => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1);
+
+// Put a row's picture at a place on the screen: 0 centred, 0.5 half a screen
+// below the centre. Instant, because the site scrolls smoothly by default.
+const placeRow = (page, index, offset = 0) =>
+  page.evaluate(
+    ([selector, i, off]) => {
+      const box = document.querySelectorAll(selector)[i].getBoundingClientRect();
+      window.scrollBy({ top: box.top + box.height / 2 - innerHeight / 2 - off * innerHeight, behavior: 'instant' });
+    },
+    [rows, index, offset]
+  );
+
+// How much detail a picture shows on the screen; an empty box is close to 0.
+const detail = async (locator) => {
+  const { channels } = await sharp(await locator.screenshot()).stats();
+  return Math.max(...channels.map((channel) => channel.stdev));
 };
 
-// Bright pixels in a screenshot of the canvas (the stage behind it is dark in
-// both themes): proves the model was drawn, a hash of them shows whether the
-// pose changed, and any on an edge mean the model runs off the stage. The
-// progress rail sits over the canvas, so hide it (and the caption) for the shot
-// or it would count as the model.
-const canvasSignature = async (page) => {
-  const overlays = page.locator('.scroll3d__stage figcaption, .scroll3d__rail');
-  await overlays.evaluateAll((nodes) => nodes.forEach((node) => { node.style.visibility = 'hidden'; }));
-  const png = await page.locator('.scroll3d__canvas').screenshot();
-  await overlays.evaluateAll((nodes) => nodes.forEach((node) => { node.style.visibility = ''; }));
-  const { data, info } = await sharp(png).removeAlpha().raw().toBuffer({ resolveWithObject: true });
-  let painted = 0;
-  let sum = 0;
-  let edge = 0;
-  const mask = new Uint8Array(info.width * info.height);
-  for (let i = 0; i < data.length; i += info.channels) {
-    const light = (data[i] + data[i + 1] + data[i + 2]) / 3;
-    if (light > 90) {
-      painted += 1;
-      mask[i / info.channels] = 1;
-      sum = (sum * 31 + i) % 1000000007;
-      const pixel = i / info.channels;
-      const x = pixel % info.width;
-      const y = Math.floor(pixel / info.width);
-      if (x < 3 || x >= info.width - 3 || y < 3 || y >= info.height - 3) edge += 1;
-    }
-  }
-  return { painted, sum, edge, mask };
-};
-
-// The model eases toward its pose and only stops drawing once it arrives. On
-// a busy or throttled machine a fixed wait can catch the last pixel of the
-// move, so for exact comparisons read until two shots in a row agree.
-const settledSignature = async (page) => {
-  let previous = await canvasSignature(page);
-  for (let i = 0; i < 20; i++) {
-    await page.waitForTimeout(300);
-    const next = await canvasSignature(page);
-    if (next.sum === previous.sum && next.painted === previous.painted) return next;
-    previous = next;
-  }
-  return previous;
-};
-
-const scrollToProgress = async (page, progress) => {
-  await page.evaluate((p) => {
-    const track = document.querySelector('.scroll3d__track');
-    const nav = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--nav-height')) || 0;
-    const top = track.getBoundingClientRect().top + scrollY;
-    const travel = track.offsetHeight - (innerHeight - nav);
-    scrollTo(0, top - nav + travel * p);
-  }, progress);
-  // The model eases toward the scroll position; give it time to arrive.
-  await page.waitForTimeout(1400);
-};
-
-const activeBeat = (page) => page.locator('.scroll3d__beat[data-active] h3').textContent();
+const waitForPicture = (page, index) =>
+  page.waitForFunction(
+    ([selector, i]) => {
+      const img = document.querySelectorAll(selector)[i].querySelector('img');
+      return img.complete && img.naturalWidth > 0;
+    },
+    [rows, index],
+    { timeout: 10000 }
+  );
 
 try {
+  await fs.mkdir('artifacts/scroll3d', { recursive: true });
+
+  let armour = '';
   for (const viewport of viewports) {
     const { context, page, errors, sceneRequests } = await open(viewport);
-    await page.waitForTimeout(1000);
-    assert.equal(sceneRequests.length, 0, `${viewport.name}: 3D must not load at the top of the page`);
-    assert.equal(await page.locator('[data-scroll3d-state]').count(), 0, `${viewport.name}: section waits until the reader is near`);
-    await reach(page);
-    const section = page.locator('[data-scroll3d-state]');
-    assert.equal(await section.getAttribute('data-scroll3d-state'), 'live', `${viewport.name}: capable browser gets the live scene`);
+    await page.waitForTimeout(1200);
+    assert.deepEqual(sceneRequests, [], `${viewport.name}: nothing 3D loads at the top of the page`);
 
-    await scrollToProgress(page, 0);
-    await page.locator('.scroll3d__stage.is-ready').waitFor({ timeout: 20000 });
-    await page.waitForTimeout(600); // let the poster-to-canvas fade finish
-    assert(sceneRequests.some((url) => url.endsWith('.glb')), `${viewport.name}: model loaded near the section`);
-    await page.screenshot({ path: `artifacts/scroll3d/live-${viewport.name}-start.png` });
-    const start = await settledSignature(page);
-    assert(start.painted > 100, `${viewport.name}: canvas drew the model (${start.painted} painted px)`);
+    // The katana, drawn behind the rows.
+    await placeRow(page, 1);
+    await page.locator('.katana-backdrop--shown').waitFor({ state: 'attached', timeout: 30000 });
+    assert(sceneRequests.some((url) => url.endsWith('.glb')), `${viewport.name}: the katana loaded near the rows`);
+    await page.waitForFunction(() => Number(document.querySelector('.katana-backdrop__canvas').style.opacity) > 0.05, null, { timeout: 10000 });
+    const strength = await page.locator('.katana-backdrop__canvas').evaluate((node) => Number(node.style.opacity));
+    assert(strength <= 0.2, `${viewport.name}: the katana stays faint (${strength})`);
+    const pose = () => page.evaluate(() => ({ ...document.querySelector('.katana-backdrop').katanaPose }));
+    await page.waitForTimeout(1500);
+    const first = await pose();
+    await page.screenshot({ path: `artifacts/scroll3d/katana-${viewport.name}.png` });
+    await placeRow(page, 2);
+    await page.waitForTimeout(1500);
+    const second = await pose();
+    assert(second.y < first.y, `${viewport.name}: the katana falls as the page scrolls down`);
 
-    // One shot per beat: the whole katana, a close-up of the guard that runs
-    // off the stage on purpose, then the whole katana again.
-    assert.equal(start.edge, 0, `${viewport.name}: the opening shot keeps the whole katana on the stage (${start.edge} px on the edge)`);
-    assert.equal(await activeBeat(page), 'Made with Meshy AI', `${viewport.name}: first beat active at the start`);
+    // The page is only ever moved by the reader.
+    const before = await page.evaluate(() => scrollY);
+    await page.waitForTimeout(1200);
+    assert.equal(await page.evaluate(() => scrollY), before, `${viewport.name}: the page does not move on its own`);
 
-    for (const progress of [0.25, 0.75]) {
-      await scrollToProgress(page, progress);
-      const { painted } = await canvasSignature(page);
-      assert(painted > 100, `${viewport.name}: model visible at ${progress} (${painted} px)`);
+    // The armour row, live or with its picture.
+    const stage = page.locator('.armour-stage');
+    await placeRow(page, 3, 1);
+    await page.waitForFunction(() => document.querySelector('.armour-stage').dataset.armourReason !== 'deciding', null, { timeout: 10000 });
+    const reason = await stage.getAttribute('data-armour-reason');
+    if (reason === 'capable') {
+      await page.locator('.armour-stage[data-armour-state="live"]').waitFor({ timeout: 45000 });
+      await placeRow(page, 3);
+      await page.waitForTimeout(2000);
+      armour = 'live';
+    } else {
+      assert.equal(reason, 'no-model', `${viewport.name}: a capable browser only misses the armour when its models are not in the build`);
+      assert.equal(await page.locator('.armour-stage__canvas').count(), 0, `${viewport.name}: no canvas without the models`);
+      await placeRow(page, 3);
+      await waitForPicture(page, 3);
+      await page.waitForTimeout(700);
+      armour = 'its picture (models not in this build)';
     }
+    assert((await detail(page.locator(rows).nth(3))) > 5, `${viewport.name}: the armour row is not an empty box`);
+    await page.screenshot({ path: `artifacts/scroll3d/armour-${viewport.name}.png` });
 
-    await scrollToProgress(page, 0.5);
-    const middle = await canvasSignature(page);
-    assert(middle.painted > start.painted * 2, `${viewport.name}: the second beat is a close-up (${middle.painted} px against ${start.painted})`);
-    assert(middle.edge > 0, `${viewport.name}: the close-up fills the stage`);
-    assert.equal(await activeBeat(page), 'Cut down for the web', `${viewport.name}: second beat active in the middle`);
-    await page.screenshot({ path: `artifacts/scroll3d/live-${viewport.name}-mid.png` });
+    assert(await noSidewaysScroll(page), `${viewport.name}: no sideways scroll`);
 
-    await scrollToProgress(page, 0.98);
-    const end = await settledSignature(page);
-    assert.notEqual(end.sum, start.sum, `${viewport.name}: the model turns with scroll`);
-    assert.equal(end.edge, 0, `${viewport.name}: the final shot keeps the whole katana on the stage (${end.edge} px on the edge)`);
-    assert(end.painted > start.painted, `${viewport.name}: the final shot is the largest full view (${end.painted} px against ${start.painted})`);
-    assert.equal(await activeBeat(page), 'Drawn live as you scroll', `${viewport.name}: last beat active at the end`);
-    await page.screenshot({ path: `artifacts/scroll3d/live-${viewport.name}-end.png` });
-
-    // The sticky stage must stay inside the viewport while pinned.
-    const stage = await page.locator('.scroll3d__stage').boundingBox();
-    assert(stage.y >= 0 && stage.y + stage.height <= viewport.height + 1, `${viewport.name}: stage fits the viewport`);
-    assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), `${viewport.name}: no sideways scroll`);
-
-    // Scrolling back up retraces the same path: the opening frame returns exactly.
-    await scrollToProgress(page, 0);
-    const back = await settledSignature(page);
-    // Same pose, same frame: software WebGL can differ by a stray pixel, so
-    // allow at most 0.1% of the model's pixels to differ.
-    let differ = back.mask.length === start.mask.length ? 0 : Infinity;
-    for (let i = 0; differ !== Infinity && i < start.mask.length; i++) differ += start.mask[i] !== back.mask[i];
-    assert.equal(back.edge, start.edge, `${viewport.name}: scrolling back up returns to the opening shot (edge)`);
-    assert(differ <= Math.max(2, start.painted * 0.001), `${viewport.name}: scrolling back up returns to the opening shot (${differ} px differ of ${start.painted})`);
-    assert.equal(await activeBeat(page), 'Made with Meshy AI', `${viewport.name}: first beat active again after scrolling back`);
-
-    // The pinned stage must not trap the keyboard: the first link after the
-    // section (in About) takes focus and the page brings it into view.
-    await scrollToProgress(page, 0.5);
-    const link = page.locator('section[aria-labelledby="about-title"] a').first();
+    // Nothing here may trap the keyboard or cover what has focus.
+    const link = stage.locator('a.btn-primary');
     await link.focus();
-    await page.waitForTimeout(400);
-    await page.screenshot({ path: `artifacts/scroll3d/live-${viewport.name}-after.png` });
-    const linkBox = await link.boundingBox();
+    await page.waitForTimeout(900);
+    const box = await link.boundingBox();
+    assert(await link.evaluate((node) => node === document.activeElement), `${viewport.name}: the armour row's link takes focus`);
+    assert(box.y >= 0 && box.y + box.height <= viewport.height, `${viewport.name}: the focused link is on the screen`);
     assert(
-      await link.evaluate((node) => node === document.activeElement),
-      `${viewport.name}: the first link after the section takes keyboard focus`
+      await link.evaluate((node) => {
+        const rect = node.getBoundingClientRect();
+        return node.contains(document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2));
+      }),
+      `${viewport.name}: nothing covers the focused link`
     );
-    assert(linkBox.y >= 0 && linkBox.y + linkBox.height <= viewport.height, `${viewport.name}: the focused link is scrolled into view`);
     assert.deepEqual(errors, [], `${viewport.name}: no console errors`);
     await context.close();
   }
 
+  // ?slash: a picture must never be an empty box, whatever the scroll does.
+  for (const viewport of viewports) {
+    const { context, page, errors } = await open(viewport, { path: '/?slash' });
+    for (let row = 0; row < 3; row += 1) {
+      await placeRow(page, row, 0.5);
+      await waitForPicture(page, row);
+      await page.locator('.katana-backdrop--shown').waitFor({ state: 'attached', timeout: 30000 });
+      await page.waitForFunction((i) => document.querySelectorAll('.featured-study__media')[i].classList.contains('slash-ready'), row, { timeout: 10000 });
+      let widest = 0;
+      for (const offset of [0.4, 0.2, 0.1, 0, -0.1, -0.2, -0.35]) {
+        await placeRow(page, row, offset);
+        await page.waitForTimeout(120);
+        const media = page.locator(rows).nth(row);
+        widest = Math.max(widest, Number(await media.evaluate((node) => node.style.getPropertyValue('--slash-split'))));
+        assert((await detail(media)) > 5, `slash ${viewport.name}: picture ${row + 1} is not empty at ${offset}`);
+        if (offset === 0) await page.screenshot({ path: `artifacts/scroll3d/slash-${viewport.name}-${row + 1}.png` });
+      }
+      assert(widest > 0.3, `slash ${viewport.name}: picture ${row + 1} parts along the cut (${widest})`);
+    }
+    assert(await noSidewaysScroll(page), `slash ${viewport.name}: no sideways scroll`);
+    assert.deepEqual(errors, [], `slash ${viewport.name}: no console errors`);
+    await context.close();
+  }
+
   const fallbacks = [
-    { name: 'reduced-motion', options: { reducedMotion: 'reduce' }, reason: 'reduced-motion' },
+    { reason: 'reduced-motion', options: { reducedMotion: 'reduce' } },
     {
-      name: 'no-webgl',
+      reason: 'no-webgl',
       options: {
         init: () => {
           const original = HTMLCanvasElement.prototype.getContext;
@@ -202,45 +193,38 @@ try {
           };
         },
       },
-      reason: 'no-webgl',
     },
     {
-      name: 'low-power',
+      reason: 'low-power',
       options: {
         init: () => {
           Object.defineProperty(Navigator.prototype, 'hardwareConcurrency', { get: () => 2 });
         },
       },
-      reason: 'low-power',
     },
   ];
-  for (const fallback of fallbacks) {
+  for (const { reason, options } of fallbacks) {
     for (const viewport of viewports) {
-      const { context, page, errors, sceneRequests } = await open(viewport, fallback.options);
-      await reach(page);
-      const section = page.locator('[data-scroll3d-state]');
-      await section.scrollIntoViewIfNeeded();
-      await page.waitForTimeout(600);
-      assert.equal(await section.getAttribute('data-scroll3d-state'), 'static', `${fallback.name} ${viewport.name}: static`);
-      assert.equal(await section.getAttribute('data-scroll3d-reason'), fallback.reason, `${fallback.name} ${viewport.name}: reason`);
-      assert.equal(await page.locator('.scroll3d__canvas').count(), 0, `${fallback.name} ${viewport.name}: no canvas`);
-      const poster = page.locator('.scroll3d__poster');
-      await poster.scrollIntoViewIfNeeded();
-      await page.waitForFunction(() => document.querySelector('.scroll3d__poster').complete);
-      assert(await poster.evaluate((img) => img.naturalWidth > 0), `${fallback.name} ${viewport.name}: poster shown`);
-      assert.equal(sceneRequests.length, 0, `${fallback.name} ${viewport.name}: three.js and the model never load`);
-      assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), `${fallback.name} ${viewport.name}: no sideways scroll`);
-      if (fallback.name === 'reduced-motion') {
-        await page.locator('#scroll3d-title').scrollIntoViewIfNeeded();
-        await page.evaluate(() => scrollBy(0, -80));
-        await page.waitForTimeout(300);
-        await page.screenshot({ path: `artifacts/scroll3d/static-${viewport.name}.png` });
+      const name = `${reason} ${viewport.name}`;
+      // ?slash too: the prototype must respect the same settings.
+      const { context, page, errors, sceneRequests } = await open(viewport, { ...options, path: '/?slash' });
+      for (let row = 0; row < 4; row += 1) {
+        await placeRow(page, row);
+        await waitForPicture(page, row);
+        await page.waitForTimeout(250);
+        assert((await detail(page.locator(rows).nth(row))) > 5, `${name}: picture ${row + 1} is shown`);
       }
-      assert.deepEqual(errors, [], `${fallback.name} ${viewport.name}: no console errors`);
+      assert.equal(await page.locator('.katana-backdrop, .armour-stage__canvas, .slash-ready').count(), 0, `${name}: no canvas and no cuts`);
+      assert.equal(await page.locator('.armour-stage').getAttribute('data-armour-state'), 'flat', `${name}: the armour row keeps its picture`);
+      const why = await page.locator('.armour-stage').getAttribute('data-armour-reason');
+      assert([reason, 'no-model'].includes(why), `${name}: reason is ${why}`);
+      assert.deepEqual(sceneRequests, [], `${name}: three.js and the models never load`);
+      assert(await noSidewaysScroll(page), `${name}: no sideways scroll`);
+      assert.deepEqual(errors, [], `${name}: no console errors`);
       await context.close();
     }
   }
-  console.log('Scroll 3D checks passed: live scene at 3 sizes; static fallback for reduced motion, no WebGL and low power.');
+  console.log(`Scroll 3D checks passed at 3 sizes: katana live, armour row shows ${armour}, slash pictures never empty; pictures only for reduced motion, no WebGL and low power.`);
 } finally {
   await browser.close();
 }
