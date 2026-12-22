@@ -45,3 +45,17 @@ test('every featured case study links its decisions to pinned source files', asy
   }
   assert.match(page, /study\.decisions\.map/, 'the case-study page should show the decisions');
 });
+
+// The page reads these for every study: one without them crashes when opened
+// (the armour row's case study did, 2026-12-22).
+test('every case study has the text its page needs', async () => {
+  const [summaries, stories] = await Promise.all([
+    fs.readFile('src/data/caseStudies.js', 'utf8'),
+    fs.readFile('src/data/caseStudyStories.js', 'utf8'),
+  ]);
+  for (const [, slug] of summaries.matchAll(/\bslug: '([^']+)'/g)) {
+    assert.ok(stories.includes(`'${slug}': {`), `${slug} has a story`);
+    const story = stories.slice(stories.indexOf(`'${slug}': {`)).split(/\n  \},/)[0];
+    for (const part of ['problem:', 'approach: [', 'outcome:']) assert.ok(story.includes(part), `${slug} has ${part}`);
+  }
+});

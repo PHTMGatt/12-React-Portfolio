@@ -87,6 +87,8 @@ try {
 
     await page.goto(`${base}/work`, { waitUntil: 'networkidle' });
     const cards = page.locator('.work-grid:not(.archive__grid) .project-card');
+    // The page's code arrives on its own, after the network first goes quiet on a busy machine.
+    await cards.first().waitFor({ timeout: 30000 });
     const cardCount = await cards.count();
     assert(cardCount > 0, 'Work page should contain active project cards');
 

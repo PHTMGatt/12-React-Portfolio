@@ -51,10 +51,14 @@ try {
         })
       );
       const page = await context.newPage();
+      const crashes = [];
+      page.on('pageerror', (error) => crashes.push(error.message));
       for (const route of routes) {
         await page.goto(`${base}${route}`);
         await page.locator('h1').first().waitFor();
         await page.locator('footer').first().waitFor();
+        // A page that crashed shows an error screen, which has a heading too.
+        if (crashes.length) throw new Error(`${route} crashed: ${crashes[0]}`);
         // The archive of old guides is closed until asked for.
         await page.locator('details').evaluateAll((nodes) => nodes.forEach((node) => { node.open = true; }));
         await page.waitForTimeout(150);

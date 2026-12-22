@@ -110,7 +110,7 @@ export const caseStudies = [
     unlisted: true,
     highlights: [
       { value: '5', label: 'AI-generated remasters with a v1 / v2 toggle' },
-      { value: '3.3 MB', label: 'largest remaster: Draco geometry, WebP textures' },
+      { value: '3.6 MB', label: 'largest remaster: Draco geometry, WebP textures' },
       { value: '4', label: 'rights labels, so every asset says who made it' },
     ],
   },
