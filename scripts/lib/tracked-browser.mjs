@@ -1,5 +1,7 @@
 // Vendored copy of D:/Code/_tools/browser-cleanup/tracked-browser.mjs (shared browser rule, 2026-12-04).
 // Keep in sync with that file; CI has no D: drive, so the repo carries its own copy.
+// Added here (2026-12-22, CodeQL): records are private to this user and never overwrite a file, and
+// only a browser on this machine is ever contacted.
 
 // Playwright Chromium launches that do not leak. No packages: pass in your own `chromium`.
 //
@@ -27,8 +29,12 @@ const alive = (pid) => { try { process.kill(pid, 0); return true; } catch (e) { 
 const mine = new Map(); // record file -> browser launched by this process
 let checked = false;
 
+// A record names a browser on this machine and nothing else.
+const isLocalBrowser = (url) => typeof url === 'string' && /^ws:\/\/127\.0\.0\.1:\d{1,5}\/devtools\/browser\/[\w-]+$/.test(url);
+
 // Ask a browser to close over its own debugging endpoint. True if it answered.
 function closeOver(endpoint) {
+  if (!isLocalBrowser(endpoint)) return Promise.resolve(false);
   return new Promise((done) => {
     let sock;
     const end = (ok) => { clearTimeout(timer); try { sock.close(); } catch { /* gone */ } done(ok); };
@@ -100,9 +106,9 @@ export async function launch(chromium, options = {}) {
   }
   if (lines.length < 2) { await browser.close(); throw new Error('tracked-browser: no debugging endpoint'); }
   const rec = { owner: process.pid, pid, endpoint: `ws://127.0.0.1:${lines[0].trim()}${lines[1].trim()}`, profile };
-  mkdirSync(STATE, { recursive: true });
+  mkdirSync(STATE, { recursive: true, mode: 0o700 });
   const file = join(STATE, `${process.pid}-${pid}.json`);
-  writeFileSync(file, JSON.stringify(rec));
+  writeFileSync(file, JSON.stringify(rec), { mode: 0o600, flag: 'wx' });
   mine.set(file, { browser, pid });
   browser.on('disconnected', () => { mine.delete(file); rmSync(file, { force: true }); });
   return browser;
