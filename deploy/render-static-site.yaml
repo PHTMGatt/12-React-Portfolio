@@ -1,0 +1,67 @@
+# Render Blueprint: the same build as a free Static Site, which never sleeps.
+# Today the site is a free web service (vite preview) that sleeps when idle, so
+# the first visitor waits. NOT APPLIED: nothing reads this file until someone
+# creates a Blueprint in Render and points it here. That creates a NEW service;
+# check it, then move the name over and retire the old one.
+# scripts/static-site-blueprint.test.mjs keeps the pages and headers in step.
+# To check on the new service: an unknown address must answer 404.
+services:
+  - type: web
+    name: one2-react-portfolio-static
+    runtime: static
+    buildCommand: npm ci --include=dev --no-audit --no-fund && npm run build
+    staticPublishPath: ./dist
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: SKIP_INSTALL_DEPS
+        value: "true"
+      # Optional public key for the footer quotes; entered in Render, never here.
+      - key: VITE_ONE_API_KEY
+        sync: false
+    # No catch-all rule on purpose: every page is prerendered, and a catch-all
+    # would answer 200 for addresses that do not exist.
+    routes:
+      - type: rewrite
+        source: /work
+        destination: /work.html
+      - type: rewrite
+        source: /work/zombies-hub-2
+        destination: /work/zombies-hub-2.html
+      - type: rewrite
+        source: /work/fairway-finder
+        destination: /work/fairway-finder.html
+      - type: rewrite
+        source: /work/daily-bytes
+        destination: /work/daily-bytes.html
+      - type: rewrite
+        source: /work/clash-automation
+        destination: /work/clash-automation.html
+      - type: rewrite
+        source: /resume
+        destination: /resume.html
+      - type: rewrite
+        source: /contact
+        destination: /contact.html
+    headers:
+      - path: /assets/*
+        name: Cache-Control
+        value: public, max-age=31536000, immutable
+      - path: /*
+        name: Content-Security-Policy
+        value: "default-src 'self'; script-src 'self' 'sha256-I0q5BLV0ULdtA9R7F80sUvAX/ACaf/8YMVmrRae/CAY='; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://api.emailjs.com https://the-one-api.dev; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'"
+      - path: /*
+        name: X-Content-Type-Options
+        value: "nosniff"
+      - path: /*
+        name: X-Frame-Options
+        value: "DENY"
+      - path: /*
+        name: Referrer-Policy
+        value: "strict-origin-when-cross-origin"
+      - path: /*
+        name: Permissions-Policy
+        value: "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
+      - path: /*
+        name: Strict-Transport-Security
+        value: "max-age=31536000; includeSubDomains"
