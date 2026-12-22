@@ -4,7 +4,7 @@ export const siteUrl = 'https://one2-react-portfolio.onrender.com';
 export const pageMetadata = {
   '/': {
     title: 'Bryen Gatt — AI-Augmented Full-Stack Developer',
-    description: 'Bryen Gatt is a full-stack developer building React front-ends, Node and GraphQL APIs, and Discord automation. Case studies, projects, résumé and contact.',
+    description: 'Bryen Gatt is a full-stack developer building React front-ends, Node and GraphQL APIs, and Discord automation. Case studies, projects, resume and contact.',
   },
   '/work': {
     title: 'Work — Bryen Gatt',
@@ -12,7 +12,7 @@ export const pageMetadata = {
   },
   '/work/zombies-hub-2': {
     title: 'Zombies Hub 2.0 case study — Bryen Gatt',
-    description: 'Seven dedicated Easter Egg guides share one React app, router and deployment. A project case study by Bryen Gatt.',
+    description: 'Seven Call of Duty Zombies guides share one React app, router and deployment. A project case study by Bryen Gatt.',
   },
   '/work/fairway-finder': {
     title: 'Fairway Finder case study — Bryen Gatt',
@@ -28,7 +28,7 @@ export const pageMetadata = {
   },
   '/resume': {
     title: 'Resume — Bryen Gatt',
-    description: 'Bryen Gatt’s developer résumé: technical skills, selected projects, work experience, and a downloadable PDF with contact links.',
+    description: 'Bryen Gatt’s developer resume: technical skills, selected projects, work experience, and a downloadable PDF with contact links.',
   },
   '/contact': {
     title: 'Contact — Bryen Gatt',

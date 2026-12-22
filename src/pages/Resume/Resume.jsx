@@ -36,7 +36,7 @@ const projects = [
     slug: 'zombies-hub-2',
     url: 'https://zombies-hub-2-0.onrender.com/',
     description:
-      'Integrated seven Easter Egg guides in one React app with per-map styling and CI-gated Render deploys.',
+      'Seven Call of Duty Zombies guides in one React app, with per-map styling and CI-gated deploys.',
   },
   {
     name: 'Fairway Finder',
@@ -56,7 +56,7 @@ const projects = [
     name: 'The Daily Bytes',
     slug: 'daily-bytes',
     url: 'https://the-daily-bytes-o4jo.onrender.com',
-    description: 'Maintain a fork of a teammate’s news dashboard (n6dd’s The-Daily-Bytes) with a 15-minute cache, RSS fallback and reader accounts backed by the native MongoDB driver.',
+    description: 'Began as a 2025 class team project (n6dd’s The-Daily-Bytes). My fork is a gaming and tech dashboard with MongoDB accounts, cached server-side news calls and CI.',
   },
 ];
 
@@ -180,7 +180,7 @@ const buildPdf = async () => {
 
   heading('Education');
   paragraph('Michigan State University', { bold: true });
-  paragraph('Full Stack Web Development Certificate · 2025');
+  paragraph('Full Stack Web Development Boot Camp, certificate of completion · 2025');
   ensureSpace();
   doc.setTextColor(3, 105, 161);
   doc.textWithLink('View verified credential', marginX, y, { url: profile.credential });
@@ -305,7 +305,7 @@ const Resume = () => {
                 <h3>Michigan State University</h3>
                 <span>2025</span>
               </div>
-              <p>Full Stack Web Development Certificate</p>
+              <p>Full Stack Web Development Boot Camp, certificate of completion</p>
               <a className="text-link resume-credential" href={profile.credential} target="_blank" rel="noopener noreferrer">
                 View verified credential
                 <ExternalLink size={14} aria-hidden="true" />

@@ -79,7 +79,7 @@ export const projects = [
   {
     id: 'clash-commander',
     title: 'Clash Commander',
-    summary: 'Archived concept: basic channel controls merged into War Oracle. Earlier proposed audit, notes and inactivity commands were not implemented.',
+    summary: 'The first version of War Oracle. Its basic channel controls now live in that bot.',
     category: 'automation',
     stack: ['Node.js', 'discord.js', 'Slash commands'],
     image: screenshotFor('clash-commander'),
@@ -97,7 +97,7 @@ export const projects = [
     links: { repo: 'https://github.com/PHTMGatt/raspbi-pilot' },
     caseStudy: 'clash-automation',
     status: 'paused',
-    statusNote: 'Installer is ready; physical Pi deployment not verified.',
+    statusNote: 'The installer is written; it has not been confirmed on a real Pi yet.',
   },
   {
     id: 'captain-hook',

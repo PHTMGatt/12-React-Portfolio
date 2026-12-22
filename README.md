@@ -22,7 +22,7 @@ Short on time? Read one case study. Each of the first three covers the problem, 
 
 | Project | What it shows | Links |
 |---|---|---|
-| **Zombies Hub 2.0** | Seven dedicated Easter Egg guides in one React app with CI-gated deploys. Solo build. | [Case study](https://one2-react-portfolio.onrender.com/work/zombies-hub-2) · [Live](https://zombies-hub-2-0.onrender.com/) · [Source](https://github.com/PHTMGatt/Zombies-Hub-2.0) |
+| **Zombies Hub 2.0** | Seven Call of Duty Zombies guides in one React app with CI-gated deploys. Solo build. | [Case study](https://one2-react-portfolio.onrender.com/work/zombies-hub-2) · [Live](https://zombies-hub-2-0.onrender.com/) · [Source](https://github.com/PHTMGatt/Zombies-Hub-2.0) |
 | **Fairway Finder** | MERN + GraphQL golf trip planner. Primary developer on a five-person project. | [Case study](https://one2-react-portfolio.onrender.com/work/fairway-finder) · [Live](https://fairway-finder.onrender.com) · [Source](https://github.com/PHTMGatt/Fairway-Finder) |
 | **The Daily Bytes** | Gaming and tech news dashboard: a server-side news proxy with RSS fallback, MongoDB reader accounts and a one-click demo. A fork of a teammate's project (n6dd's); I maintain it. | [Case study](https://one2-react-portfolio.onrender.com/work/daily-bytes) · [Live](https://the-daily-bytes-o4jo.onrender.com) · [Source](https://github.com/PHTMGatt/The-Daily-Bytes) |
 | **Clash of Clans Discord Suite** | Two Discord bots (War Oracle and Legacy Bot) and a Raspberry Pi installer that sets each up as its own systemd service. Physical Pi deployment is not yet verified. | [Case study](https://one2-react-portfolio.onrender.com/work/clash-automation) · [Source](https://github.com/PHTMGatt/Clash-Commander-Bot) |

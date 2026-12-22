@@ -97,8 +97,8 @@ const stories = {
         code: 'https://github.com/PHTMGatt/The-Daily-Bytes/blob/a6ced6d679591ebc4cce9a8dd25e168ecc55e3c4/server/src/lib/providerCooldown.ts',
       },
       {
-        text: 'Each demo start gets its own guest identity, and saved articles belong to that identity. The session lasts 24 hours.',
-        code: 'https://github.com/PHTMGatt/The-Daily-Bytes/blob/a6ced6d679591ebc4cce9a8dd25e168ecc55e3c4/server/src/lib/authSession.ts',
+        text: 'Each demo start gets its own guest identity, and saved articles belong to that identity. It lasts one hour, then the database deletes what that guest saved.',
+        code: 'https://github.com/PHTMGatt/The-Daily-Bytes/blob/fc5ee70bf5816a37123721738588ee93aa82ba6c/server/src/lib/authSession.ts',
       },
     ],
     outcome:
@@ -113,12 +113,12 @@ const stories = {
       'War Oracle polls the Clash of Clans API on a fixed interval and saves the latest war snapshot. Slash commands post who still has attacks left, plus stars, destruction and missed attacks.',
       'Each time threshold fires once per war, and only while someone still has attacks left, so the channel is not spammed. That memory resets if the bot restarts, so a restart can repeat an alert.',
       'War Oracle handles war alerts and basic permission-gated Discord channel lockdown, unlock, own-message cleanup and /whoami commands.',
-      'raspbi-pilot installs separate hardened systemd units for Legacy Bot and War Oracle on a Raspberry Pi; no confirmed Pi live runtime yet.',
+      'raspbi-pilot installs separate hardened systemd units for Legacy Bot and War Oracle on a Raspberry Pi.',
     ],
     outcome:
       'Automated, low-noise war oversight and server operations for clan leadership, designed so two independently maintained bots can run as separate services instead of each needing its own paid host.',
     currentStatus:
-      'Clash Commander and Captain Hook have been superseded by War Oracle and Legacy Bot. The two-service Raspberry Pi installation is documented, but production Pi operation is not yet verified.',
+      'War Oracle and Legacy Bot replaced the earlier Clash Commander and Captain Hook. The Raspberry Pi installer is written and documented; it has not been confirmed on a real Pi yet.',
   },
 };
 
