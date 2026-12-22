@@ -1,4 +1,4 @@
-import { chromium } from 'playwright';
+import { launchBrowser } from './lib/launch-browser.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import sharp from 'sharp';
@@ -25,7 +25,7 @@ const viewports = [
 
 // CI has no GPU: allow Chromium's software WebGL renderer.
 const args = ['--enable-unsafe-swiftshader'];
-const browser = await chromium.launch({ headless: true, args }).catch(() => chromium.launch({ headless: true, channel: 'chrome', args }));
+const browser = await launchBrowser({ args });
 
 const open = async (viewport, { path = '/', reducedMotion = 'no-preference', init } = {}) => {
   const context = await browser.newContext({

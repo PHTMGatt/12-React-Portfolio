@@ -38,6 +38,9 @@ services:
         source: /work/clash-automation
         destination: /work/clash-automation.html
       - type: rewrite
+        source: /work/3d-modding-showcase
+        destination: /work/3d-modding-showcase.html
+      - type: rewrite
         source: /resume
         destination: /resume.html
       - type: rewrite

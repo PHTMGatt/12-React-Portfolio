@@ -1,4 +1,4 @@
-import { chromium } from 'playwright';
+import { launchBrowser } from './lib/launch-browser.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import { createRequire } from 'node:module';
@@ -32,7 +32,7 @@ const routes = [
   '/does-not-exist',
 ];
 
-const browser = await chromium.launch({ headless: true }).catch(() => chromium.launch({ headless: true, channel: 'chrome' }));
+const browser = await launchBrowser();
 const problems = [];
 let pages = 0;
 try {

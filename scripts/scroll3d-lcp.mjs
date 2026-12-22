@@ -1,4 +1,4 @@
-import { chromium } from 'playwright';
+import { launchBrowser } from './lib/launch-browser.mjs';
 import { assertPortfolioTarget } from './target-check.mjs';
 
 // Compares home-page LCP between builds, without scrolling. Every run visits
@@ -10,7 +10,7 @@ for (const url of Object.values(arms)) await assertPortfolioTarget(url);
 const names = Object.keys(arms);
 const N = 12;
 const out = Object.fromEntries(names.map((n) => [n, []]));
-const browser = await chromium.launch({ headless: true });
+const browser = await launchBrowser();
 for (const name of names) {
   const html = await (await fetch(arms[name])).text();
   console.log(name, html.match(/assets\/index-[\w-]+\.js/)?.[0]);
