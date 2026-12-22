@@ -71,6 +71,7 @@ const FeaturedStudy = ({ study, index = 0, eager = false, headingLevel = 3 }) =>
       <Link to={`/work/${study.slug}`} className="featured-study__media" tabIndex={-1} aria-hidden="true">
         <ProjectImage
           image={study.image}
+          illustration={study.illustration}
           alt=""
           eager={eager}
           sizes="(max-width: 900px) calc(100vw - 2rem), 620px"

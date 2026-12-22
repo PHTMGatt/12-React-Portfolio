@@ -14,6 +14,7 @@
 }
 
 .featured-study__media {
+  position: relative;
   display: block;
   overflow: hidden;
   aspect-ratio: 16 / 9;

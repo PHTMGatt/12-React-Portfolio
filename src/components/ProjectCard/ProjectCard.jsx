@@ -26,7 +26,7 @@ const ProjectCard = ({ project, imageSizes = gridImageSizes, workReturn }) => {
       <div className="project-card__media">
         <ProjectImage
           image={image}
-          alt={`${title} preview`}
+          alt={image?.illustration ? `Illustration for ${title}` : `${title} preview`}
           sizes={imageSizes}
           title={title}
           stack={stack}

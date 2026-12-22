@@ -452,6 +452,23 @@ main:focus-visible {
     var(--surface-sunken);
 }
 
+/* On a drawn picture that is not a capture of the project. Same dark pill in
+   both themes, because the pictures are dark in both. */
+.project-illustration {
+  position: absolute;
+  right: 0.6rem;
+  bottom: 0.6rem;
+  z-index: 1;
+  padding: 0.15rem 0.55rem;
+  border-radius: var(--radius-pill);
+  background: rgba(3, 12, 26, 0.86);
+  color: #e0f2fe;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.5;
+  pointer-events: none;
+}
+
 .project-fallback {
   container-type: size;
   display: flex;
@@ -531,7 +548,8 @@ main:focus-visible {
    hover transforms keep working. */
 @supports (animation-timeline: view()) {
   @media screen and (prefers-reduced-motion: no-preference) {
-    .featured-study,
+    .featured-study__media,
+    .featured-study__content,
     .capability,
     .about__principles > li,
     .cta-band,
@@ -539,9 +557,23 @@ main:focus-visible {
     .project-card,
     .case-study__stats > div,
     .case-study__steps > li {
-      animation: scrollReveal linear both;
+      /* Fast at first, then a long soft settle (an "expo out" curve), so
+         nothing lands with a bump. */
+      animation: scrollReveal cubic-bezier(0.16, 1, 0.3, 1) both;
       animation-timeline: view();
-      animation-range: entry 0% entry 40%;
+      animation-range: entry 0% entry 55%;
+    }
+
+    /* A featured row arrives in two parts: the picture first, then its text
+       a beat behind, so the row reads as one composed move. */
+    .featured-study__content {
+      animation-range: entry 12% entry 67%;
+    }
+
+    /* The armour row's picture space is where the 3D display is anchored:
+       it must not move, or the armour would drift with it. */
+    .armour-stage .featured-study__media {
+      animation: none;
     }
   }
 }
@@ -549,7 +581,7 @@ main:focus-visible {
 @keyframes scrollReveal {
   from {
     opacity: 0;
-    translate: 0 16px;
+    translate: 0 28px;
   }
   to {
     opacity: 1;
