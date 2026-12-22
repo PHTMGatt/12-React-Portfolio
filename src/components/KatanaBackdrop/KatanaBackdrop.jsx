@@ -210,8 +210,10 @@ export default function KatanaBackdrop() {
           .catch(() => setOn(false));
       },
       // A quarter screen ahead of the first row's top: never at the top of the
-      // page, still ready before the katana appears.
-      { rootMargin: '0px 0px 25% 0px' }
+      // page, still ready before the katana appears. The huge top margin counts
+      // a row that is already above the screen as near, for a reader who jumps
+      // past it (the Back button, a link further down).
+      { rootMargin: '1000000px 0px 25% 0px' }
     );
     near.observe(layer.parentElement.querySelector('.featured-study') || layer);
     const onScreen = new IntersectionObserver(([entry]) => {
