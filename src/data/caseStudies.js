@@ -60,7 +60,7 @@ export const caseStudies = [
     tagline: 'A gaming and tech news dashboard with a server-side news proxy, MongoDB reader accounts and a one-click demo.',
     image: dailyBytesArt,
     imageAlt: 'Gaming news dashboard with game and topic filters above a lead GTA 6 story.',
-    role: 'One of the developers on the original 2025 class project (n6dd’s The-Daily-Bytes). In my own fork I turned it into a gaming and tech dashboard, moved accounts to MongoDB and news calls behind the server, and added the tests and CI.',
+    role: 'One of the developers on the original 2025 class project (n6dd’s The-Daily-Bytes). In my own fork I turned it into a gaming and tech dashboard, moved accounts to MongoDB, and added the news cache, the RSS backup, the tests and CI.',
     stack: ['React', 'TypeScript', 'Vite', 'Express', 'MongoDB Atlas', 'Mediastack', 'Render'],
     links: [
       { label: 'Source on GitHub', href: 'https://github.com/PHTMGatt/The-Daily-Bytes', primary: true },
