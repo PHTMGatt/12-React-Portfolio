@@ -205,7 +205,7 @@ const CaseStudy = () => {
             <p>{study.outcome}</p>
             <Link to={resumeProject ? { pathname: '/resume', hash: `#resume-project-${resumeProject}` } : '/resume'}
               className="text-link">
-              {resumeProject ? 'Back to résumé' : 'View résumé'} <ArrowRight size={16} aria-hidden="true" />
+              {resumeProject ? 'Back to resume' : 'View resume'} <ArrowRight size={16} aria-hidden="true" />
             </Link>
           </section>
 

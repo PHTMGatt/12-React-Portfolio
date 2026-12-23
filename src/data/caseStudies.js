@@ -17,7 +17,7 @@ export const caseStudies = [
     featured: true,
     kicker: 'Front-end architecture · CI/CD',
     title: 'Zombies Hub 2.0',
-    tagline: 'Seven dedicated Easter Egg guides share one React app, router and deployment.',
+    tagline: 'Step-by-step guides to the hidden quests in Call of Duty Zombies: seven guides in one React app, made to be read on a phone mid-game.',
     image: zombiesHubArt,
     imageAlt: 'Zombies Hub home page with featured guide cards for Origins, Revelations and Mob of the Dead.',
     role: 'Solo project: architecture, UI, content, CI and deployment.',
@@ -60,7 +60,7 @@ export const caseStudies = [
     tagline: 'A gaming and tech news dashboard with a server-side news proxy, MongoDB reader accounts and a one-click demo.',
     image: dailyBytesArt,
     imageAlt: 'Gaming news dashboard with game and topic filters above a lead GTA 6 story.',
-    role: 'Maintainer of this fork of a teammate’s project, n6dd’s The-Daily-Bytes, which keeps the original author’s commits in its history.',
+    role: 'One of the developers on the original 2025 class project (n6dd’s The-Daily-Bytes). In my own fork I turned it into a gaming and tech dashboard, moved accounts to MongoDB, and added the news cache, the RSS backup, the tests and CI.',
     stack: ['React', 'TypeScript', 'Vite', 'Express', 'MongoDB Atlas', 'Mediastack', 'Render'],
     links: [
       { label: 'Source on GitHub', href: 'https://github.com/PHTMGatt/The-Daily-Bytes', primary: true },

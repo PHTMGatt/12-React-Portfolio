@@ -79,7 +79,7 @@ const About = () => {
           <ul className="hero__facts">
             <li>
               <Award size={17} aria-hidden="true" />
-              MSU Full Stack Web Development Certificate
+              MSU Full Stack Web Development Boot Camp certificate
             </li>
             <li>
               <Users size={17} aria-hidden="true" />
@@ -125,7 +125,7 @@ const About = () => {
             Projects that show how I think
           </h2>
           <p className="section-lede">
-            Zombies Hub brings seven guides into one app. Fairway Finder helps golfers plan a trip.
+            Zombies Hub brings seven Call of Duty guides into one app. Fairway Finder helps golfers plan a trip.
             The Daily Bytes brings gaming and tech news into one feed.
           </p>
         </div>
